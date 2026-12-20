@@ -1,0 +1,434 @@
+{
+  "schema": "one-forward-helper-ci-v1",
+  "workers": {
+    "records": {
+      "path": "upstream/stage0-records.laju",
+      "bytes": 57335,
+      "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532"
+    },
+    "prior": {
+      "path": "upstream/stage0-forward-prior.laju",
+      "bytes": 64987,
+      "sha256": "744b12e095ce37dc17f20cb4e078e6aa01cf9e3db7256722b0cc62bf703d7a32"
+    },
+    "forward": {
+      "path": "upstream/stage0-forward-opt-in.laju",
+      "bytes": 64986,
+      "sha256": "3bd632c40b240cdd93013eae3f0b1b2107c9d1981b5db3d4d9ced427f8bca49b"
+    }
+  },
+  "inputs": {
+    "exit42": {
+      "path": "upstream/exit42.laju",
+      "bytes": 33,
+      "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad"
+    },
+    "return41": {
+      "path": "upstream/return41.laju",
+      "bytes": 33,
+      "sha256": "5b4c4bda255997ded9c24ba33da62900112595dc6b1534a4eafb69aa7716c50a"
+    },
+    "bad-semicolon": {
+      "path": "upstream/missing-semicolon.laju",
+      "bytes": 62,
+      "sha256": "9e67f025476478ad8ed7054ed7e0ac9e480ec0ac99d81df7f30c9c40fd4b3d2f"
+    },
+    "full-historical": {
+      "path": "upstream/stage0.laju",
+      "bytes": 50622,
+      "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd"
+    },
+    "full-records": {
+      "path": "upstream/stage0-records.laju",
+      "bytes": 57335,
+      "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532"
+    },
+    "full-prior": {
+      "path": "upstream/stage0-forward-prior.laju",
+      "bytes": 64987,
+      "sha256": "744b12e095ce37dc17f20cb4e078e6aa01cf9e3db7256722b0cc62bf703d7a32"
+    },
+    "full-forward": {
+      "path": "upstream/stage0-forward-opt-in.laju",
+      "bytes": 64986,
+      "sha256": "3bd632c40b240cdd93013eae3f0b1b2107c9d1981b5db3d4d9ced427f8bca49b"
+    },
+    "early42": {
+      "path": "upstream/forward-helper/early42.laju",
+      "bytes": 133,
+      "sha256": "b8ff58354ca746faa95e2455bbd75c19240bf39afe21990e87a67607ce857df3"
+    },
+    "prior42": {
+      "path": "upstream/forward-helper/prior42.laju",
+      "bytes": 133,
+      "sha256": "9892e0f389d0092ded93d2252fb7bec6de8008af9e3b4f7b9e359e03bd8f684c"
+    },
+    "early-live": {
+      "path": "upstream/forward-helper/early-live.laju",
+      "bytes": 137,
+      "sha256": "1a4f2aa1f8a7d9a4078ee0f200bc768f4c5e7667a229797b9090f1f8f4501294"
+    },
+    "prior-live": {
+      "path": "upstream/forward-helper/prior-live.laju",
+      "bytes": 137,
+      "sha256": "f60074b416f27df802642d5f9422907300d38813d662601cc5cd48f6895ad52c"
+    },
+    "wrong-arity-extra": {
+      "path": "upstream/forward-helper/wrong-arity-extra.laju",
+      "bytes": 140,
+      "sha256": "c51c90904a282186f1adf449f78306a343e92bdb347d548eb3a9a41d6be5c53f"
+    },
+    "second-after-patch": {
+      "path": "upstream/forward-helper/second-after-patch.laju",
+      "bytes": 212,
+      "sha256": "c19f98e2dc785d8efe7e52d6bbda4f6a41cc9a15041b4a7b63368b5cf92dad91"
+    },
+    "nonleaf-future": {
+      "path": "upstream/forward-helper/nonleaf-future.laju",
+      "bytes": 173,
+      "sha256": "823cfe807f21d6ace13763fa91c34d9f9da024648ee03e532a9f83794a37dc98"
+    }
+  },
+  "cases": {
+    "records-exit42": {
+      "role": "records",
+      "key": "exit42",
+      "status": 0,
+      "prior": false
+    },
+    "prior-exit42": {
+      "role": "prior",
+      "key": "exit42",
+      "status": 0,
+      "prior": false
+    },
+    "forward-exit42": {
+      "role": "forward",
+      "key": "exit42",
+      "status": 0,
+      "prior": false
+    },
+    "records-return41": {
+      "role": "records",
+      "key": "return41",
+      "status": 0,
+      "prior": false
+    },
+    "prior-return41": {
+      "role": "prior",
+      "key": "return41",
+      "status": 0,
+      "prior": false
+    },
+    "forward-return41": {
+      "role": "forward",
+      "key": "return41",
+      "status": 0,
+      "prior": false
+    },
+    "records-prior42": {
+      "role": "records",
+      "key": "prior42",
+      "status": 0,
+      "prior": false
+    },
+    "prior-prior42": {
+      "role": "prior",
+      "key": "prior42",
+      "status": 0,
+      "prior": false
+    },
+    "forward-prior42": {
+      "role": "forward",
+      "key": "prior42",
+      "status": 0,
+      "prior": false
+    },
+    "records-prior-live": {
+      "role": "records",
+      "key": "prior-live",
+      "status": 0,
+      "prior": false
+    },
+    "prior-prior-live": {
+      "role": "prior",
+      "key": "prior-live",
+      "status": 0,
+      "prior": false
+    },
+    "forward-prior-live": {
+      "role": "forward",
+      "key": "prior-live",
+      "status": 0,
+      "prior": false
+    },
+    "records-early42": {
+      "role": "records",
+      "key": "early42",
+      "status": 65,
+      "prior": false
+    },
+    "prior-early42": {
+      "role": "prior",
+      "key": "early42",
+      "status": 65,
+      "prior": false
+    },
+    "forward-early42": {
+      "role": "forward",
+      "key": "early42",
+      "status": 0,
+      "prior": false
+    },
+    "forward-early42-repeat": {
+      "role": "forward",
+      "key": "early42",
+      "status": 0,
+      "prior": false
+    },
+    "records-early-live": {
+      "role": "records",
+      "key": "early-live",
+      "status": 65,
+      "prior": false
+    },
+    "prior-early-live": {
+      "role": "prior",
+      "key": "early-live",
+      "status": 65,
+      "prior": false
+    },
+    "forward-early-live": {
+      "role": "forward",
+      "key": "early-live",
+      "status": 0,
+      "prior": false
+    },
+    "forward-early-live-repeat": {
+      "role": "forward",
+      "key": "early-live",
+      "status": 0,
+      "prior": false
+    },
+    "records-bad-semicolon": {
+      "role": "records",
+      "key": "bad-semicolon",
+      "status": 65,
+      "prior": true
+    },
+    "records-wrong-arity-extra": {
+      "role": "records",
+      "key": "wrong-arity-extra",
+      "status": 65,
+      "prior": false
+    },
+    "records-second-after-patch": {
+      "role": "records",
+      "key": "second-after-patch",
+      "status": 65,
+      "prior": false
+    },
+    "records-nonleaf-future": {
+      "role": "records",
+      "key": "nonleaf-future",
+      "status": 65,
+      "prior": true
+    },
+    "records-valid-existing": {
+      "role": "records",
+      "key": "prior42",
+      "status": 73,
+      "prior": true
+    },
+    "prior-bad-semicolon": {
+      "role": "prior",
+      "key": "bad-semicolon",
+      "status": 65,
+      "prior": true
+    },
+    "prior-wrong-arity-extra": {
+      "role": "prior",
+      "key": "wrong-arity-extra",
+      "status": 65,
+      "prior": false
+    },
+    "prior-second-after-patch": {
+      "role": "prior",
+      "key": "second-after-patch",
+      "status": 65,
+      "prior": false
+    },
+    "prior-nonleaf-future": {
+      "role": "prior",
+      "key": "nonleaf-future",
+      "status": 65,
+      "prior": true
+    },
+    "prior-valid-existing": {
+      "role": "prior",
+      "key": "prior42",
+      "status": 73,
+      "prior": true
+    },
+    "forward-bad-semicolon": {
+      "role": "forward",
+      "key": "bad-semicolon",
+      "status": 65,
+      "prior": true
+    },
+    "forward-wrong-arity-extra": {
+      "role": "forward",
+      "key": "wrong-arity-extra",
+      "status": 65,
+      "prior": false
+    },
+    "forward-second-after-patch": {
+      "role": "forward",
+      "key": "second-after-patch",
+      "status": 65,
+      "prior": false
+    },
+    "forward-nonleaf-future": {
+      "role": "forward",
+      "key": "nonleaf-future",
+      "status": 65,
+      "prior": true
+    },
+    "forward-valid-existing": {
+      "role": "forward",
+      "key": "early42",
+      "status": 73,
+      "prior": true
+    },
+    "records-full-records": {
+      "role": "records",
+      "key": "full-records",
+      "status": 65,
+      "prior": false
+    },
+    "prior-full-prior": {
+      "role": "prior",
+      "key": "full-prior",
+      "status": 65,
+      "prior": false
+    },
+    "forward-full-historical": {
+      "role": "forward",
+      "key": "full-historical",
+      "status": 65,
+      "prior": false
+    },
+    "forward-full-records": {
+      "role": "forward",
+      "key": "full-records",
+      "status": 65,
+      "prior": false
+    },
+    "forward-full-prior": {
+      "role": "forward",
+      "key": "full-prior",
+      "status": 65,
+      "prior": false
+    },
+    "forward-full-forward": {
+      "role": "forward",
+      "key": "full-forward",
+      "status": 65,
+      "prior": true
+    }
+  },
+  "parity": [
+    [
+      "records-exit42",
+      "prior-exit42",
+      "forward-exit42"
+    ],
+    [
+      "records-return41",
+      "prior-return41",
+      "forward-return41"
+    ],
+    [
+      "records-prior42",
+      "prior-prior42",
+      "forward-prior42"
+    ],
+    [
+      "records-prior-live",
+      "prior-prior-live",
+      "forward-prior-live"
+    ],
+    [
+      "forward-early42",
+      "forward-early42-repeat"
+    ],
+    [
+      "forward-early-live",
+      "forward-early-live-repeat"
+    ]
+  ],
+  "run": {
+    "records-exit42": [
+      [
+        "literal",
+        "",
+        42
+      ]
+    ],
+    "records-return41": [
+      [
+        "literal",
+        "",
+        41
+      ]
+    ],
+    "records-prior42": [
+      [
+        "ordered",
+        "",
+        42
+      ]
+    ],
+    "forward-early42": [
+      [
+        "future",
+        "",
+        42
+      ]
+    ],
+    "records-prior-live": [
+      [
+        "a",
+        "41",
+        66
+      ],
+      [
+        "b",
+        "42",
+        67
+      ],
+      [
+        "z",
+        "5a",
+        91
+      ]
+    ],
+    "forward-early-live": [
+      [
+        "a",
+        "41",
+        66
+      ],
+      [
+        "b",
+        "42",
+        67
+      ],
+      [
+        "z",
+        "5a",
+        91
+      ]
+    ]
+  }
+}

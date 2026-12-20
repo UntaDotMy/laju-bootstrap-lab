@@ -1,0 +1,3 @@
+fn early(value: i32) i32 { return later(value); }
+fn later(value: i32) i32 { return value + 35; }
+fn main() i32 { return early(7); }

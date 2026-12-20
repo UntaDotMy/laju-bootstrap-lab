@@ -1,0 +1,4 @@
+fn leaf(x: i32) i32 { return x + 35; }
+fn early(value: i32) i32 { return later(value); }
+fn later(value: i32) i32 { return leaf(value); }
+fn main() i32 { return early(7); }
