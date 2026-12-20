@@ -11,6 +11,7 @@ Public, isolated Linux x86-64 experiments for bootstrapping [Laju](https://githu
 | Owned immutable fields | 27 compiler cases and six native executions. | [Owned fields](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50579487946) |
 | Shared immutable record read | 39 compiler cases, nine native executions and seven retained byte-identical outputs. | [Shared record](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50580929319) |
 | Emitter compaction and checked literal slices | 53 compiler cases, 21 native executions and 14 byte-identical comparisons. | [Checked slices](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50581714326) |
+| One forward leaf-helper call | Prior-only mode refuses the real forward examples; opt-in mode passes 41 compiler cases and 10 native executions. Six existing-output comparison groups match. | [Forward helper](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50590267908) |
 
 The exact CI runs link to the experiment commits and logs. Inspect the final structured evidence, not just a green check. A passing gate includes the expected refused inputs and proof that existing output files were not overwritten where that behavior is tested. Later runs replay their predecessors before accepting new outputs. See the [latest experiment scope](https://github.com/UntaDotMy/laju-bootstrap-lab/blob/76789db9862c0039c561853e7c38eb9b0a4a0885/docs/checked-slice-native-lab.md).
 
