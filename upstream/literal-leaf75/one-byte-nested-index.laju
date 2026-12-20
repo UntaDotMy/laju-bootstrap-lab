@@ -1,0 +1,3 @@
+fn at(value: i32) i32 { return value - 65; }
+fn probe(bytes: &[u8], index: i32) u8 { return bytes[index]; }
+fn main() i32 { return 1 + probe("AB", at(std::read_stdin_byte())) as i32; }

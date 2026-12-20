@@ -1,0 +1,28 @@
+name: Stage 0 checked literal leaf with scalar helper 75
+
+"on":
+  create:
+  push:
+    branches: [experiment/stage0-first-literal-byte-leaf-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  literal-leaf75:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-first-literal-byte-leaf-v1' && (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Verify the separately pinned checked byte leaf and the prior scalar controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B ci/literal_leaf75_lab.py

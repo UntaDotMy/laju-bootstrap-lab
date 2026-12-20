@@ -1,0 +1,5 @@
+fn probe(bytes: &[u8], index: i32) u8 {
+    let copy: i32 = index;
+    return bytes[copy];
+}
+fn main() i32 { return probe("AB", 0) as i32; }

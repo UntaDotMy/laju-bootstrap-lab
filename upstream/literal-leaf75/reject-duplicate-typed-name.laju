@@ -1,0 +1,3 @@
+fn probe(bytes: &[u8], index: i32) u8 { return bytes[index]; }
+fn probe() i32 { return 42; }
+fn main() i32 { return probe(); }
