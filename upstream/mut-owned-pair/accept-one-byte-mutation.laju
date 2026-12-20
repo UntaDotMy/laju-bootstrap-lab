@@ -1,0 +1,6 @@
+fn main() i32 {
+    let offset: i32 = std::read_stdin_byte() - 64;
+    var pair: [i32; 2] = [offset, 40];
+    pair[1] = pair[0] + pair[1];
+    return pair[0] + pair[1];
+}

@@ -1,0 +1,6 @@
+fn main() i32 {
+    let index: i32 = 1;
+    var pair: [i32; 2] = [7, 13];
+    pair[index] = 42;
+    return pair[0];
+}

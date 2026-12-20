@@ -1,0 +1,5 @@
+fn main() i32 {
+    var pair: [i32; 2] = [7, 13];
+    pair[2] = 42;
+    return pair[0];
+}

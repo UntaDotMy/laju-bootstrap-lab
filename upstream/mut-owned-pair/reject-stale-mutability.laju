@@ -1,0 +1,10 @@
+fn update(seed: i32) i32 {
+    var pair: [i32; 2] = [seed, 34];
+    pair[1] = pair[1] + 1;
+    return pair[0] + pair[1];
+}
+fn main() i32 {
+    let pair: [i32; 2] = [7, 35];
+    pair[1] = update(7);
+    return pair[1];
+}

@@ -1,0 +1,14 @@
+fn main() i32 {
+    var count: i32 = 0;
+    var pair: [i32; 2] = [7, 13];
+    let stride: i32 = 4;
+    while count < 3 {
+        pair[1] = pair[1] + stride;
+        count = count + 1;
+    }
+    pair[
+        // Only this exact literal chooses the first cell.
+        0
+    ] = pair[0] + 10;
+    return pair[0] + pair[1];
+}

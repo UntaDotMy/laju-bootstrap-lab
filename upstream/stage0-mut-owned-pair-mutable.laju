@@ -1,0 +1,1514 @@
+// Standalone bootstrap experiment. No dependency on src/ or host I/O.
+// It does not yet compile this source file or qualify as Seed A/Stage0.
+struct Build {
+    cursor: usize,
+    word_start: usize,
+    word_size: usize,
+    next: usize,
+    limit: usize,
+    functions: usize,
+    stack: usize,
+    depth: usize,
+    bad: bool,
+    known_i32: bool,
+    known_value: i32,
+    parameters: usize,
+    first_parameter_start: usize,
+    first_parameter_size: usize,
+    second_parameter_start: usize,
+    second_parameter_size: usize,
+    locals: usize,
+    mutable_locals: u32,
+    buffered_stdio: bool,
+}
+
+struct Comparison {
+    known: bool,
+    value: bool,
+    jump: usize,
+}
+
+// Declaration metadata occupies only the scratch suffix it actually uses.
+// With no records, floor is scratch.len and the original emission capacities
+// and layout are unchanged. Body locals live below floor, not inside it.
+struct RecordTable {
+    floor: usize,
+    count: usize,
+    fields: usize,
+}
+
+fn peek(source: &[u8], build: &Build) u8 {
+    if build.cursor == source.len { return 0; }
+    return source[build.cursor];
+}
+
+fn space(source: &[u8], build: &mut Build) {
+    while build.cursor < source.len {
+        let ch: u8 = source[build.cursor];
+        if ch == 32 || ch == 9 || ch == 10 || ch == 13 {
+            build.cursor = build.cursor + 1;
+        } else {
+            if ch != 47 || build.cursor + 1 == source.len
+                || source[build.cursor + 1] != 47 { return; }
+            build.cursor = build.cursor + 2;
+            while build.cursor < source.len && source[build.cursor] != 10 {
+                build.cursor = build.cursor + 1;
+            }
+        }
+    }
+}
+
+fn take(source: &[u8], build: &mut Build, wanted: u8) bool {
+    space(source, build);
+    if peek(source, build) != wanted { return false; }
+    build.cursor = build.cursor + 1;
+    return true;
+}
+
+fn expect(source: &[u8], build: &mut Build, wanted: u8) {
+    if !take(source, build, wanted) { build.bad = true; }
+}
+
+fn digit(ch: u8) bool { return ch >= 48 && ch <= 57; }
+
+fn letter(ch: u8) bool {
+    return (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || ch == 95;
+}
+
+fn word(source: &[u8], build: &mut Build) bool {
+    space(source, build);
+    build.word_start = build.cursor;
+    build.word_size = 0;
+    if !letter(peek(source, build)) { return false; }
+    while letter(peek(source, build)) || digit(peek(source, build)) {
+        build.cursor = build.cursor + 1;
+    }
+    build.word_size = build.cursor - build.word_start;
+    return true;
+}
+
+fn same(a: &[u8], start: usize, b: &[u8], other: usize, size: usize) bool {
+    var index: usize = 0;
+    while index < size {
+        if a[start + index] != b[other + index] { return false; }
+        index = index + 1;
+    }
+    return true;
+}
+
+fn word_is(source: &[u8], build: &Build, target: &[u8]) bool {
+    return build.word_size == target.len
+        && same(source, build.word_start, target, 0, target.len);
+}
+
+fn keyword(source: &[u8], build: &mut Build, wanted: &[u8]) {
+    if !word(source, build) || !word_is(source, build, wanted) {
+        build.bad = true;
+    }
+}
+
+// Nonzero result: low 16 bits are the scratch code offset, high 16 bits
+// are the arity. Scratch is at most 64 KiB and table entries are committed
+// only after emitting a nonempty helper, so its starting offset fits.
+fn lookup(source: &[u8], build: &Build, scratch: &[u8]) usize {
+    var index: usize = 0;
+    while index < build.functions {
+        let slot: usize = index * 12;
+        let size: usize = get32(scratch, slot + 4) as usize;
+        if size == build.word_size
+            && same(source, build.word_start, source, get32(scratch, slot) as usize, size) {
+            return get32(scratch, slot + 8) as usize;
+        }
+        index = index + 1;
+    }
+    return 0;
+}
+
+fn get32(bytes: &[u8], offset: usize) u32 {
+    return (bytes[offset] as u32) | ((bytes[offset + 1] as u32) << 8)
+        | ((bytes[offset + 2] as u32) << 16) | ((bytes[offset + 3] as u32) << 24);
+}
+
+fn put32(bytes: &mut [u8], offset: usize, value: u32) {
+    bytes[offset] = (value & 255) as u8;
+    bytes[offset + 1] = ((value >> 8) & 255) as u8;
+    bytes[offset + 2] = ((value >> 16) & 255) as u8;
+    bytes[offset + 3] = ((value >> 24) & 255) as u8;
+}
+
+// This scalar subset shares LDT2's primitive tag values and natural field
+// layout, not its serialized format or its enum/borrow/visibility support.
+fn record_scalar(source: &[u8], build: &Build) u32 {
+    if word_is(source, build, "u8") { return 1; }
+    if word_is(source, build, "i32") { return 2; }
+    if word_is(source, build, "u32") { return 3; }
+    if word_is(source, build, "usize") { return 4; }
+    if word_is(source, build, "bool") { return 5; }
+    return 0;
+}
+
+fn record_scalar_width(kind: u32) usize {
+    if kind == 1 || kind == 5 { return 1; }
+    if kind == 2 || kind == 3 { return 4; }
+    if kind == 4 { return 8; }
+    return 0;
+}
+
+fn record_name_reserved(source: &[u8], build: &Build) bool {
+    return reserved(source, build) || record_scalar(source, build) != 0
+        || word_is(source, build, "i8") || word_is(source, build, "i16")
+        || word_is(source, build, "i64") || word_is(source, build, "i128")
+        || word_is(source, build, "u16") || word_is(source, build, "u64")
+        || word_is(source, build, "u128") || word_is(source, build, "isize")
+        || word_is(source, build, "f32") || word_is(source, build, "f64")
+        || word_is(source, build, "char");
+}
+
+fn record_align_up(end: usize, alignment: usize) usize {
+    // The largest record has 32 fields of at most eight bytes each.
+    return ((end + alignment - 1) / alignment) * alignment;
+}
+
+fn record_row_name_is(source: &[u8], build: &Build, scratch: &[u8], row: usize) bool {
+    let size: usize = get32(scratch, row + 4) as usize;
+    let start: usize = get32(scratch, row) as usize;
+    return size == build.word_size && same(source, build.word_start, source, start, size);
+}
+
+// A committed 28-byte header sits above its N descending 20-byte field
+// rows. Only rows produced by this invocation while parsing the immutable
+// source can be reached. Neither arbitrary prior scratch nor ELF bytes can
+// contribute a name. Reject inconsistent bounds before any further read.
+fn record_name_taken(source: &[u8], build: &Build, scratch: &[u8], floor: usize, count: usize) bool {
+    var top: usize = scratch.len;
+    var index: usize = 0;
+    while index < count {
+        if top < floor + 28 { return true; }
+        let row: usize = top - 28;
+        let fields: usize = get32(scratch, row + 8) as usize;
+        if fields == 0 || fields > 32 || fields * 20 > row - floor { return true; }
+        if record_row_name_is(source, build, scratch, row) { return true; }
+        top = row - fields * 20;
+        index = index + 1;
+    }
+    return top != floor;
+}
+
+fn read_record(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    records: &mut RecordTable, declaration_start: usize) {
+    // Never overlap the ELF/code floor at 888. Per unit: at most 8
+    // declarations and 64 fields, at most 32 fields on any one record.
+    if records.count == 8 || records.floor < 916 || !word(source, build)
+        || build.word_size > 128 || record_name_reserved(source, build)
+        || record_name_taken(source, build, scratch, records.floor, records.count) {
+        build.bad = true;
+        return;
+    }
+    let name_start: usize = build.word_start;
+    let name_size: usize = build.word_size;
+    expect(source, build, 123);
+    if build.bad { return; }
+    let header: usize = records.floor - 28;
+    var top: usize = header;
+    var fields: usize = 0;
+    var end: usize = 0;
+    var alignment: usize = 1;
+    var closed: bool = take(source, build, 125);
+    while !build.bad && !closed {
+        if fields == 32 || records.fields + fields == 64 || top < 908
+            || !word(source, build) || build.word_size > 128
+            || record_name_reserved(source, build) {
+            build.bad = true;
+            return;
+        }
+        var previous: usize = header;
+        while previous > top {
+            previous = previous - 20;
+            if record_row_name_is(source, build, scratch, previous) {
+                build.bad = true;
+                return;
+            }
+        }
+        let field_start: usize = build.word_start;
+        let field_size: usize = build.word_size;
+        expect(source, build, 58);
+        if build.bad || !word(source, build) { build.bad = true; return; }
+        let type_start: usize = build.word_start;
+        let kind: u32 = record_scalar(source, build);
+        let width: usize = record_scalar_width(kind);
+        if width == 0 { build.bad = true; return; }
+        let offset: usize = record_align_up(end, width);
+        top = top - 20;
+        put32(scratch, top, field_start as u32);
+        put32(scratch, top + 4, field_size as u32);
+        put32(scratch, top + 8, kind);
+        put32(scratch, top + 12, type_start as u32);
+        put32(scratch, top + 16, offset as u32);
+        fields = fields + 1;
+        end = offset + width;
+        if width > alignment { alignment = width; }
+        closed = take(source, build, 125);
+        if !closed {
+            expect(source, build, 44);
+            if !build.bad { closed = take(source, build, 125); }
+        }
+    }
+    if build.bad || fields == 0 { build.bad = true; return; }
+    // Commit only after the complete declaration. Invalid prefixes may
+    // touch private scratch, but cannot become a visible record or ELF.
+    put32(scratch, header, name_start as u32);
+    put32(scratch, header + 4, name_size as u32);
+    put32(scratch, header + 8, fields as u32);
+    put32(scratch, header + 12, record_align_up(end, alignment) as u32);
+    put32(scratch, header + 16, alignment as u32);
+    put32(scratch, header + 20, declaration_start as u32);
+    put32(scratch, header + 24, build.cursor as u32);
+    records.floor = top;
+    records.count = records.count + 1;
+    records.fields = records.fields + fields;
+    build.limit = top;
+}
+
+fn emit(build: &mut Build, scratch: &mut [u8], ch: u8) {
+    if build.next >= build.limit {
+        build.bad = true;
+        return;
+    }
+    scratch[build.next] = ch;
+    build.next = build.next + 1;
+}
+
+fn immediate(build: &mut Build, scratch: &mut [u8], value: u32) {
+    emit(build, scratch, (value & 255) as u8);
+    emit(build, scratch, ((value >> 8) & 255) as u8);
+    emit(build, scratch, ((value >> 16) & 255) as u8);
+    emit(build, scratch, ((value >> 24) & 255) as u8);
+}
+
+fn exit_code(build: &mut Build, scratch: &mut [u8], status: u32) {
+    emit(build, scratch, 0xB8);
+    immediate(build, scratch, 60);
+    emit(build, scratch, 0xBF);
+    immediate(build, scratch, status);
+    emit(build, scratch, 0x0F);
+    emit(build, scratch, 0x05);
+}
+
+fn emit_call(build: &mut Build, scratch: &mut [u8], target: usize) {
+    let padded: bool = build.stack % 2 != 0;
+    if padded {
+        emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+        emit(build, scratch, 0xEC); emit(build, scratch, 8);
+    }
+    let after: i32 = (build.next + 5) as i32;
+    emit(build, scratch, 0xE8);
+    immediate(build, scratch, ((target as i32) - after) as u32);
+    if padded {
+        emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+        emit(build, scratch, 0xC4); emit(build, scratch, 8);
+    }
+}
+
+// Reads an unadorned decimal integer after the caller checks its first digit.
+fn decimal(source: &[u8], build: &mut Build) i32 {
+    var number: i32 = 0;
+    while digit(peek(source, build)) {
+        let next_digit: i32 = (peek(source, build) - 48) as i32;
+        if number > (2147483647 - next_digit) / 10 {
+            build.bad = true;
+            return 0;
+        }
+        number = number * 10 + next_digit;
+        build.cursor = build.cursor + 1;
+    }
+    return number;
+}
+
+fn parameter_index(source: &[u8], build: &Build) usize {
+    if build.parameters > 0 && build.first_parameter_size == build.word_size
+        && same(source, build.word_start, source, build.first_parameter_start, build.word_size) {
+        return 1;
+    }
+    if build.parameters == 2 && build.second_parameter_size == build.word_size
+        && same(source, build.word_start, source, build.second_parameter_start, build.word_size) {
+        return 2;
+    }
+    return 0;
+}
+
+fn local_name_row(build: &mut Build, scratch: &[u8], index: usize) usize {
+    if index == 0 || index > build.locals || index > 16 || build.limit > scratch.len {
+        build.bad = true; return 0;
+    }
+    let relative: usize = (index - 1) * 8;
+    let remaining: usize = scratch.len - build.limit;
+    if relative > remaining || 8 > remaining - relative { build.bad = true; return 0; }
+    return build.limit + relative;
+}
+
+fn local_index(source: &[u8], build: &mut Build, scratch: &[u8]) usize {
+    if build.word_size == 0 || build.word_start > source.len
+        || build.word_size > source.len - build.word_start { build.bad = true; return 0; }
+    var index: usize = 1;
+    while index <= build.locals {
+        let slot: usize = local_name_row(build, scratch, index);
+        if build.bad { return 0; }
+        let start: usize = get32(scratch, slot) as usize;
+        let packed: u32 = get32(scratch, slot + 4);
+        // The high size bit is a kind tag; source names fit in 64 KiB.
+        let size: usize = (packed & 0x7FFFFFFF) as usize;
+        if size == 0 {
+            // Only the completely anonymous shadow row has no name.
+            if start != 0 || packed != 0 { build.bad = true; return 0; }
+        } else {
+            if start > source.len || size > source.len - start { build.bad = true; return 0; }
+            if size == build.word_size && same(source, build.word_start, source, start, size) {
+                return index;
+            }
+        }
+        index = index + 1;
+    }
+    return 0;
+}
+
+fn is_owned_i32_pair(build: &mut Build, scratch: &[u8], index: usize) bool {
+    if index == 0 { return false; }
+    let slot: usize = local_name_row(build, scratch, index);
+    if build.bad { return false; }
+    return (get32(scratch, slot + 4) & 0x80000000) != 0;
+}
+
+// Parameters use rbp-4 and rbp-8; local slots 1..16 use rbp-12..rbp-72.
+fn local_displacement(index: usize) u8 {
+    return (248 - index * 4) as u8;
+}
+
+fn load_local(build: &mut Build, scratch: &mut [u8], index: usize) {
+    emit(build, scratch, 0x8B); emit(build, scratch, 0x45); // mov eax, [rbp+disp8]
+    emit(build, scratch, local_displacement(index));
+}
+
+fn i32_pair_slot(source: &[u8], build: &mut Build, owner: usize) usize {
+    // The named slot is the lowest address; its preceding slot is element 1.
+    if owner < 2 || owner > build.locals || owner > 16 { build.bad = true; return 0; }
+    expect(source, build, 91);
+    space(source, build);
+    let selector: u8 = peek(source, build);
+    if build.bad || (selector != 48 && selector != 49) { build.bad = true; return 0; }
+    build.cursor = build.cursor + 1;
+    expect(source, build, 93);
+    if build.bad { return 0; }
+    if selector == 48 { return owner; }
+    return owner - 1;
+}
+
+fn read_i32_pair_element(source: &[u8], build: &mut Build, scratch: &mut [u8], owner: usize) {
+    let slot: usize = i32_pair_slot(source, build, owner);
+    if slot != 0 { load_local(build, scratch, slot); }
+}
+
+fn emit_arguments(source: &[u8], build: &mut Build, scratch: &mut [u8], arity: usize) {
+    expression(source, build, scratch);
+    if build.bad { return; }
+    if arity == 1 {
+        expect(source, build, 41);
+        if build.bad { return; }
+        emit(build, scratch, 0x89); emit(build, scratch, 0xC7); // mov edi, eax
+        return;
+    }
+    expect(source, build, 44);
+    if build.bad { return; }
+    save_left(build, scratch);
+    expression(source, build, scratch);
+    expect(source, build, 41);
+    if build.bad { return; }
+    emit(build, scratch, 0x89); emit(build, scratch, 0xC6); // mov esi, eax
+    emit(build, scratch, 0x5F);                           // pop rdi
+    build.stack = build.stack - 1;
+}
+
+fn atom(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    build.known_i32 = false;
+    if build.bad { return; }
+    if take(source, build, 40) {
+        if build.depth == 32 {
+            build.bad = true; return;
+        }
+        build.depth = build.depth + 1;
+        expression(source, build, scratch);
+        build.depth = build.depth - 1;
+        expect(source, build, 41);
+        return;
+    }
+    if digit(peek(source, build)) {
+        let number: i32 = decimal(source, build);
+        if build.bad { return; }
+        build.known_i32 = true;
+        build.known_value = number;
+        emit(build, scratch, 0xB8);
+        immediate(build, scratch, number as u32);
+        return;
+    }
+    if !word(source, build) {
+        build.bad = true; return;
+    }
+    if word_is(source, build, "if") {
+        if build.depth == 32 { build.bad = true; return; }
+        build.depth = build.depth + 1;
+        conditional(source, build, scratch);
+        build.depth = build.depth - 1;
+        return;
+    }
+    if word_is(source, build, "std") && take(source, build, 58) {
+        // Only an adjacent second colon forms a namespace separator.
+        if peek(source, build) != 58 { build.bad = true; return; }
+        build.cursor = build.cursor + 1;
+        stdio_atom(source, build, scratch);
+        return;
+    }
+    let parameter: usize = parameter_index(source, build);
+    let local: usize = local_index(source, build, scratch);
+    if build.bad { return; }
+    if is_owned_i32_pair(build, scratch, local) {
+        read_i32_pair_element(source, build, scratch, local);
+        return;
+    }
+    if build.bad { return; }
+    if !take(source, build, 40) {
+        if parameter == 0 && local == 0 { build.bad = true; return; }
+        if local != 0 {
+            load_local(build, scratch, local);
+        } else {
+            emit(build, scratch, 0x8B); emit(build, scratch, 0x45); // mov eax, [rbp+disp8]
+            if parameter == 1 {
+                emit(build, scratch, 0xFC);
+            } else {
+                emit(build, scratch, 0xF8);
+            }
+        }
+        return;
+    }
+    let helper: usize = lookup(source, build, scratch);
+    if parameter != 0 || local != 0 || helper == 0 {
+        build.bad = true; return;
+    }
+    let arity: usize = helper >> 16;
+    if arity == 0 {
+        expect(source, build, 41);
+    } else {
+        if build.depth == 32 { build.bad = true; return; }
+        build.depth = build.depth + 1;
+        emit_arguments(source, build, scratch, arity);
+        build.depth = build.depth - 1;
+    }
+    if build.bad { return; }
+    emit_call(build, scratch, helper & 65535);
+    build.known_i32 = false;
+}
+
+fn save_left(build: &mut Build, scratch: &mut [u8]) {
+    emit(build, scratch, 0x50);
+    build.stack = build.stack + 1;
+}
+
+fn emit_signed_division(build: &mut Build, scratch: &mut [u8]) {
+    // ECX is the dividend and EAX is the divisor. Dividing by zero or
+    // INT_MIN / -1 would fault; route both to the normal trap instead.
+    emit(build, scratch, 0x85); emit(build, scratch, 0xC0); // test eax, eax
+    emit(build, scratch, 0x74); emit(build, scratch, 13);   // jz trap
+    emit(build, scratch, 0x83); emit(build, scratch, 0xF8);
+    emit(build, scratch, 0xFF);                            // cmp eax, -1
+    emit(build, scratch, 0x75); emit(build, scratch, 20);   // jne quotient
+    emit(build, scratch, 0x81); emit(build, scratch, 0xF9);
+    immediate(build, scratch, 0x80000000);                 // cmp ecx, INT_MIN
+    emit(build, scratch, 0x75); emit(build, scratch, 12);   // jne quotient
+    exit_code(build, scratch, 101);                       // trap (12 bytes)
+    emit(build, scratch, 0x89); emit(build, scratch, 0xC6); // mov esi, eax
+    emit(build, scratch, 0x89); emit(build, scratch, 0xC8); // mov eax, ecx
+    emit(build, scratch, 0x99);                            // cdq
+    emit(build, scratch, 0xF7); emit(build, scratch, 0xFE); // idiv esi
+}
+
+fn combine(build: &mut Build, scratch: &mut [u8], kind: u8, left_known: bool, left_value: i32) {
+    emit(build, scratch, 0x59);
+    build.stack = build.stack - 1;
+    if kind == 47 {
+        emit_signed_division(build, scratch);
+    } else {
+        if kind == 42 {
+            emit(build, scratch, 0x0F); emit(build, scratch, 0xAF);
+            emit(build, scratch, 0xC1);
+        } else {
+            if kind == 43 {
+                emit(build, scratch, 0x01); emit(build, scratch, 0xC8);
+            } else {
+                emit(build, scratch, 0x29); emit(build, scratch, 0xC1);
+                emit(build, scratch, 0x89); emit(build, scratch, 0xC8);
+            }
+        }
+        emit(build, scratch, 0x71); emit(build, scratch, 12);
+        exit_code(build, scratch, 101);
+    }
+
+    // Track the value without changing emitted arithmetic. A trapping
+    // subexpression still traps at runtime, even if a later operation could
+    // erase its value.
+    if !left_known || !build.known_i32 {
+        build.known_i32 = false;
+        return;
+    }
+    let left: i64 = left_value as i64;
+    let right: i64 = build.known_value as i64;
+    var value: i64 = 0 as i64;
+    if kind == 47 {
+        if right == (0 as i64) {
+            build.known_i32 = false;
+            return;
+        }
+        // Widening makes INT_MIN / -1 evaluable here; the i32 range check
+        // below leaves its already-emitted runtime trap intact.
+        value = left / right;
+    } else {
+        if kind == 42 {
+            value = left * right;
+        } else {
+            if kind == 43 {
+                value = left + right;
+            } else {
+                value = left - right;
+            }
+        }
+    }
+    let minimum: i64 = (-2147483647 as i64) - (1 as i64);
+    let maximum: i64 = 2147483647 as i64;
+    if value < minimum || value > maximum {
+        build.known_i32 = false;
+    } else {
+        build.known_value = value as i32;
+    }
+}
+
+fn product(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    atom(source, build, scratch);
+    // Skip // comments before checking for a single division slash.
+    space(source, build);
+    while !build.bad && (peek(source, build) == 42 || peek(source, build) == 47) {
+        let op: u8 = peek(source, build);
+        build.cursor = build.cursor + 1;
+        let left_known: bool = build.known_i32;
+        let left_value: i32 = build.known_value;
+        save_left(build, scratch);
+        atom(source, build, scratch);
+        combine(build, scratch, op, left_known, left_value);
+        space(source, build);
+    }
+}
+
+fn expression(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    product(source, build, scratch);
+    space(source, build);
+    while !build.bad && (peek(source, build) == 43 || peek(source, build) == 45) {
+        let op: u8 = peek(source, build);
+        build.cursor = build.cursor + 1;
+        let left_known: bool = build.known_i32;
+        let left_value: i32 = build.known_value;
+        save_left(build, scratch);
+        product(source, build, scratch);
+        combine(build, scratch, op, left_known, left_value);
+        space(source, build);
+    }
+}
+
+// A condition is one comparison of two i32 expressions, never an i32
+// used as a truth value. Return the x86 near-branch opcode for its inverse.
+fn false_branch(source: &[u8], build: &mut Build) u8 {
+    space(source, build);
+    let first: u8 = peek(source, build);
+    if first != 61 && first != 33 && first != 60 && first != 62 {
+        build.bad = true; return 0;
+    }
+    build.cursor = build.cursor + 1;
+    // Multi-byte tokens must be contiguous (do not skip spaces/comments).
+    let equal: bool = peek(source, build) == 61;
+    if equal { build.cursor = build.cursor + 1; }
+    if first == 60 {
+        if equal { return 0x8F; } // <= : jg
+        return 0x8D;              // <  : jge
+    }
+    if first == 62 {
+        if equal { return 0x8C; } // >= : jl
+        return 0x8E;              // >  : jle
+    }
+    if !equal { build.bad = true; return 0; }
+    if first == 61 { return 0x85; } // == : jne
+    return 0x84;                    // != : je
+}
+
+fn known_comparison(branch: u8, left: i32, right: i32) bool {
+    if branch == 0x85 { return left == right; }
+    if branch == 0x84 { return left != right; }
+    if branch == 0x8D { return left < right; }
+    if branch == 0x8F { return left <= right; }
+    if branch == 0x8E { return left > right; }
+    return left >= right; // 0x8C; false_branch validated the token
+}
+
+// The displacement starts after the opcode. Only patch a fully emitted
+// rel32 inside the active code region and target an emitted instruction or
+// the next one to be emitted. 64 KiB ensures either direction fits i32.
+fn patch_branch(build: &mut Build, scratch: &mut [u8], slot: usize, target: usize) {
+    if build.bad { return; }
+    if slot < 888 || target < 888 || target > build.next
+        || build.next > build.limit || build.limit > scratch.len
+        || slot > build.next || build.next - slot < 4 {
+        build.bad = true; return;
+    }
+    let displacement: i32 = (target as i32) - (slot as i32) - 4;
+    put32(scratch, slot, displacement as u32);
+}
+
+fn near_jump(build: &mut Build, scratch: &mut [u8], opcode: u8) usize {
+    if opcode != 0xE9 { emit(build, scratch, 0x0F); }
+    emit(build, scratch, opcode);
+    let slot: usize = build.next;
+    immediate(build, scratch, 0);
+    return slot;
+}
+
+fn guard_byte(build: &mut Build, scratch: &mut [u8]) {
+    emit(build, scratch, 0x3D); immediate(build, scratch, 255); // cmp eax, 255
+    emit(build, scratch, 0x76); emit(build, scratch, 12);     // jbe in_range
+    exit_code(build, scratch, 101);
+}
+
+// Standalone-only standard I/O pilot: always exactly one byte on fd 0
+// (read), fd 1 (write stdout), or fd 2 (write stderr). No source-provided
+// pointers, lengths or descriptors.
+fn emit_byte_io(build: &mut Build, scratch: &mut [u8], reading: bool, to_stderr: bool) {
+    if !reading { guard_byte(build, scratch); }
+    // A private 16-byte slot preserves stack alignment at every entry depth.
+    // Only one byte is initialized for write or fetched after a full read.
+    emit_stack_frame(build, scratch, 16);
+    if !reading {
+        emit(build, scratch, 0x88); emit(build, scratch, 0x04);
+        emit(build, scratch, 0x24); // mov byte [rsp], al
+    }
+    var mode: u32 = 0;
+    if !reading { mode = 1; }
+    var fd: u32 = mode;
+    if to_stderr { fd = 2; }
+    let retry: usize = build.next;
+    emit(build, scratch, 0xB8); immediate(build, scratch, mode); // Linux SYS_read/SYS_write
+    emit(build, scratch, 0xBF); immediate(build, scratch, fd);   // fd stdin/stdout/stderr
+    emit(build, scratch, 0x48); emit(build, scratch, 0x89);
+    emit(build, scratch, 0xE6);                                 // mov rsi, rsp
+    emit(build, scratch, 0xBA); immediate(build, scratch, 1);   // one byte
+    emit(build, scratch, 0x0F); emit(build, scratch, 0x05);       // syscall
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xF8); emit(build, scratch, 0xFC);       // cmp rax, -EINTR
+    let interrupted: usize = near_jump(build, scratch, 0x84);   // je retry
+    patch_branch(build, scratch, interrupted, retry);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xF8); emit(build, scratch, 1);          // cmp rax, 1
+    let incomplete: usize = near_jump(build, scratch, 0x85);    // jne short_or_error
+    if reading {
+        emit(build, scratch, 0x0F); emit(build, scratch, 0xB6);
+        emit(build, scratch, 0x04); emit(build, scratch, 0x24);   // movzx eax, byte [rsp]
+    } else {
+        emit(build, scratch, 0x31); emit(build, scratch, 0xC0);   // xor eax, eax
+    }
+    let success: usize = near_jump(build, scratch, 0xE9);
+    let short_or_error: usize = build.next;
+    patch_branch(build, scratch, incomplete, short_or_error);
+    if reading {
+        emit(build, scratch, 0x48); emit(build, scratch, 0x85);
+        emit(build, scratch, 0xC0);                             // test rax, rax
+    }
+    emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFE); // error: -2
+    var errored: usize = 0;
+    if reading {
+        // MOV preserves flags set by TEST. A zero read is EOF, not an error.
+        errored = near_jump(build, scratch, 0x85);               // jne finish
+        emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFF); // EOF: -1
+    }
+    let finish: usize = build.next;
+    if reading { patch_branch(build, scratch, errored, finish); }
+    patch_branch(build, scratch, success, finish);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xC4); emit(build, scratch, 16);          // add rsp, 16
+}
+
+// State (at R8): u32 input cursor/length and u32 output start/end.
+// The two buffers occupy [0x801000,0x802000) and [0x802000,0x804000).
+// Only opt-in programs get this separate byte-buffer mapping.
+fn load_io_state(build: &mut Build, scratch: &mut [u8]) {
+    emit(build, scratch, 0x41); emit(build, scratch, 0xB8);
+    immediate(build, scratch, 0x800000); // mov r8d, state
+}
+
+fn patch_here(build: &mut Build, scratch: &mut [u8], slot: usize) {
+    let target: usize = build.next;
+    patch_branch(build, scratch, slot, target);
+}
+
+fn emit_buffered_read(build: &mut Build, scratch: &mut [u8]) {
+    load_io_state(build, scratch);
+    emit(build, scratch, 0x41); emit(build, scratch, 0x8B); emit(build, scratch, 0x00); // mov eax,[r8]
+    emit(build, scratch, 0x41); emit(build, scratch, 0x3B);
+    emit(build, scratch, 0x40); emit(build, scratch, 4); // cmp eax,[r8+4]
+    let cached: usize = near_jump(build, scratch, 0x82); // jb consume
+    let retry: usize = build.next;
+    emit(build, scratch, 0x31); emit(build, scratch, 0xC0); // xor eax,eax (read)
+    emit(build, scratch, 0x31); emit(build, scratch, 0xFF); // xor edi,edi (stdin)
+    emit(build, scratch, 0xBE); immediate(build, scratch, 0x801000);
+    emit(build, scratch, 0xBA); immediate(build, scratch, 4096);
+    emit(build, scratch, 0x0F); emit(build, scratch, 0x05);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xF8); emit(build, scratch, 0xFC); // cmp rax,-EINTR
+    let interrupted: usize = near_jump(build, scratch, 0x84);
+    patch_branch(build, scratch, interrupted, retry);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x85); emit(build, scratch, 0xC0); // test rax,rax
+    let eof: usize = near_jump(build, scratch, 0x84);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x3D); immediate(build, scratch, 4096);
+    let error: usize = near_jump(build, scratch, 0x87); // ja includes negative returns
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89);
+    emit(build, scratch, 0x40); emit(build, scratch, 4); // mov [r8+4],eax (length)
+    emit(build, scratch, 0x31); emit(build, scratch, 0xC0); // index = 0
+    patch_here(build, scratch, cached);
+    emit(build, scratch, 0xBE); immediate(build, scratch, 0x801000);
+    emit(build, scratch, 0x0F); emit(build, scratch, 0xB6);
+    emit(build, scratch, 0x14); emit(build, scratch, 0x06); // movzx edx,byte [rsi+rax]
+    emit(build, scratch, 0xFF); emit(build, scratch, 0xC0); // inc eax
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89); emit(build, scratch, 0x00); // mov [r8],eax
+    emit(build, scratch, 0x89); emit(build, scratch, 0xD0); // mov eax,edx
+    let got_byte: usize = near_jump(build, scratch, 0xE9);
+    patch_here(build, scratch, eof);
+    emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFF);
+    let got_eof: usize = near_jump(build, scratch, 0xE9);
+    patch_here(build, scratch, error);
+    emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFE);
+    patch_here(build, scratch, got_byte);
+    patch_here(build, scratch, got_eof);
+}
+
+// Called inline with state in R8. Positive writes advance only the start
+// cursor. On error, a later flush can resume without duplicating bytes.
+// R10D is untouched, so a writer can retain its not-yet-enqueued byte.
+fn flush_buffer(build: &mut Build, scratch: &mut [u8]) {
+    let retry: usize = build.next;
+    emit(build, scratch, 0x45); emit(build, scratch, 0x8B);
+    emit(build, scratch, 0x48); emit(build, scratch, 8); // mov r9d,[r8+8]
+    emit(build, scratch, 0x41); emit(build, scratch, 0x8B);
+    emit(build, scratch, 0x50); emit(build, scratch, 12); // mov edx,[r8+12]
+    emit(build, scratch, 0x44); emit(build, scratch, 0x29); emit(build, scratch, 0xCA); // sub edx,r9d
+    let empty: usize = near_jump(build, scratch, 0x84); // je reset
+    emit(build, scratch, 0xBE); immediate(build, scratch, 0x802000);
+    emit(build, scratch, 0x44); emit(build, scratch, 0x01); emit(build, scratch, 0xCE); // add esi,r9d
+    emit(build, scratch, 0xB8); immediate(build, scratch, 1); // write
+    emit(build, scratch, 0xBF); immediate(build, scratch, 1); // stdout
+    emit(build, scratch, 0x0F); emit(build, scratch, 0x05);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xF8); emit(build, scratch, 0xFC); // cmp rax,-EINTR
+    let interrupted: usize = near_jump(build, scratch, 0x84);
+    patch_branch(build, scratch, interrupted, retry);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x85); emit(build, scratch, 0xC0); // test rax,rax
+    let no_progress: usize = near_jump(build, scratch, 0x8E); // jle error
+    emit(build, scratch, 0x48); emit(build, scratch, 0x39); emit(build, scratch, 0xD0); // cmp rax,rdx
+    let bad_count: usize = near_jump(build, scratch, 0x87);
+    emit(build, scratch, 0x41); emit(build, scratch, 0x01);
+    emit(build, scratch, 0x40); emit(build, scratch, 8); // add [r8+8],eax
+    let more: usize = near_jump(build, scratch, 0xE9);
+    patch_branch(build, scratch, more, retry);
+    patch_here(build, scratch, empty);
+    emit(build, scratch, 0x31); emit(build, scratch, 0xC0); // xor eax,eax
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89);
+    emit(build, scratch, 0x40); emit(build, scratch, 8); // mov [r8+8],eax
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89);
+    emit(build, scratch, 0x40); emit(build, scratch, 12); // mov [r8+12],eax
+    let done: usize = near_jump(build, scratch, 0xE9);
+    patch_here(build, scratch, no_progress);
+    patch_here(build, scratch, bad_count);
+    emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFE);
+    patch_here(build, scratch, done);
+}
+
+fn emit_buffered_write(build: &mut Build, scratch: &mut [u8]) {
+    guard_byte(build, scratch);
+    load_io_state(build, scratch);
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89); emit(build, scratch, 0xC2); // mov r10d,eax
+    emit(build, scratch, 0x41); emit(build, scratch, 0x81);
+    emit(build, scratch, 0x78); emit(build, scratch, 12);
+    immediate(build, scratch, 8192); // cmp dword [r8+12],8192
+    let space_left: usize = near_jump(build, scratch, 0x82); // jb append
+    flush_buffer(build, scratch);
+    emit(build, scratch, 0x85); emit(build, scratch, 0xC0); // test eax,eax
+    let failed: usize = near_jump(build, scratch, 0x85); // jne keep_error
+    patch_here(build, scratch, space_left);
+    emit(build, scratch, 0x41); emit(build, scratch, 0x8B);
+    emit(build, scratch, 0x40); emit(build, scratch, 12); // mov eax,[r8+12]
+    emit(build, scratch, 0xBE); immediate(build, scratch, 0x802000);
+    emit(build, scratch, 0x44); emit(build, scratch, 0x88);
+    emit(build, scratch, 0x14); emit(build, scratch, 0x06); // mov byte [rsi+rax],r10b
+    emit(build, scratch, 0xFF); emit(build, scratch, 0xC0); // inc eax
+    emit(build, scratch, 0x41); emit(build, scratch, 0x89);
+    emit(build, scratch, 0x40); emit(build, scratch, 12); // mov [r8+12],eax
+    emit(build, scratch, 0x31); emit(build, scratch, 0xC0); // success
+    patch_here(build, scratch, failed);
+}
+
+// The tiny standalone subset accepts the same decoded escapes as the
+// scratch bootstrap seed. The general lexer is not involved or changed.
+fn literal_payload(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    expect(source, build, 34); // opening quote
+    let start: usize = build.next;
+    while !build.bad {
+        var byte: u8 = peek(source, build);
+        if byte == 34 {
+            build.cursor = build.cursor + 1;
+            return;
+        }
+        if byte == 0 || byte == 10 || byte == 13 || build.next - start == 8192 {
+            build.bad = true; return;
+        }
+        build.cursor = build.cursor + 1;
+        if byte == 92 {
+            byte = peek(source, build);
+            if byte == 110 {
+                byte = 10;
+            } else {
+                if byte == 114 {
+                    byte = 13;
+                } else {
+                    if byte == 116 {
+                        byte = 9;
+                    } else {
+                        if byte != 34 && byte != 92 { build.bad = true; return; }
+                    }
+                }
+            }
+            build.cursor = build.cursor + 1;
+        }
+        emit(build, scratch, byte);
+    }
+}
+
+// The contiguous payload is immutable in the program's RX load. Control
+// flow jumps over it; the pointer is internal and the length is bounded
+// before use. No NUL terminator, stack copy, or caller-supplied address.
+fn emit_literal_write(source: &[u8], build: &mut Build, scratch: &mut [u8], to_stderr: bool) {
+    let skip: usize = near_jump(build, scratch, 0xE9);
+    let payload: usize = build.next;
+    literal_payload(source, build, scratch);
+    expect(source, build, 41);
+    if build.bad { return; }
+    let count: usize = build.next - payload;
+    patch_here(build, scratch, skip);
+    if count == 0 {
+        emit(build, scratch, 0x31); emit(build, scratch, 0xC0); // xor eax,eax
+        return;
+    }
+    emit(build, scratch, 0x48); emit(build, scratch, 0x8D); emit(build, scratch, 0x35); // lea rsi,[rip+rel32]
+    let pointer: usize = build.next;
+    immediate(build, scratch, 0);
+    patch_branch(build, scratch, pointer, payload);
+    emit(build, scratch, 0xBA); immediate(build, scratch, count as u32); // mov edx,count
+    var fd: u32 = 1;
+    if to_stderr { fd = 2; }
+
+    let retry: usize = build.next;
+    emit(build, scratch, 0xB8); immediate(build, scratch, 1); // write
+    emit(build, scratch, 0xBF); immediate(build, scratch, fd);
+    emit(build, scratch, 0x0F); emit(build, scratch, 0x05);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xF8); emit(build, scratch, 0xFC); // cmp rax,-EINTR
+    let interrupted: usize = near_jump(build, scratch, 0x84);
+    patch_branch(build, scratch, interrupted, retry);
+    emit(build, scratch, 0x48); emit(build, scratch, 0x85); emit(build, scratch, 0xC0); // test rax,rax
+    let error: usize = near_jump(build, scratch, 0x8E); // jle
+    emit(build, scratch, 0x48); emit(build, scratch, 0x39); emit(build, scratch, 0xD0); // cmp rax,rdx
+    let bad_count: usize = near_jump(build, scratch, 0x87); // ja
+    emit(build, scratch, 0x48); emit(build, scratch, 0x01); emit(build, scratch, 0xC6); // add rsi,rax
+    emit(build, scratch, 0x48); emit(build, scratch, 0x29); emit(build, scratch, 0xC2); // sub rdx,rax
+    let more: usize = near_jump(build, scratch, 0x85); // jne retry
+    patch_branch(build, scratch, more, retry);
+    emit(build, scratch, 0x31); emit(build, scratch, 0xC0);
+    let done: usize = near_jump(build, scratch, 0xE9);
+    patch_here(build, scratch, error);
+    patch_here(build, scratch, bad_count);
+    emit(build, scratch, 0xB8); immediate(build, scratch, 0xFFFFFFFE);
+    patch_here(build, scratch, done);
+}
+
+fn stdio_atom(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    if !word(source, build) { build.bad = true; return; }
+    let buffered_read: bool = word_is(source, build, "read_stdin_byte_buffered");
+    let buffered_write: bool = word_is(source, build, "write_stdout_byte_buffered");
+    let flush: bool = word_is(source, build, "flush_stdout");
+    let reading: bool = buffered_read || word_is(source, build, "read_stdin_byte");
+    let literal_stderr: bool = word_is(source, build, "write_stderr");
+    let literal_write: bool = literal_stderr || word_is(source, build, "write_stdout");
+    let to_stderr: bool = word_is(source, build, "write_stderr_byte");
+    if !reading && !flush && !buffered_write && !literal_write && !to_stderr
+        && !word_is(source, build, "write_stdout_byte") {
+        build.bad = true; return;
+    }
+    expect(source, build, 40);
+    if build.bad { return; }
+    if literal_write {
+        emit_literal_write(source, build, scratch, literal_stderr);
+        build.known_i32 = false;
+        return;
+    }
+    if !reading && !flush {
+        if build.depth == 32 { build.bad = true; return; }
+        build.depth = build.depth + 1;
+        expression(source, build, scratch);
+        build.depth = build.depth - 1;
+    }
+    expect(source, build, 41);
+    if build.bad { return; }
+    if buffered_read || buffered_write || flush {
+        build.buffered_stdio = true;
+        if buffered_read {
+            emit_buffered_read(build, scratch);
+        } else {
+            if buffered_write {
+                emit_buffered_write(build, scratch);
+            } else {
+                load_io_state(build, scratch);
+                flush_buffer(build, scratch);
+            }
+        }
+    } else {
+        emit_byte_io(build, scratch, reading, to_stderr);
+    }
+    build.known_i32 = false;
+}
+
+// Only match the single instruction after the temporary push. These
+// forms cannot branch, call, trap from checked arithmetic, mutate locals
+// or do I/O. Nothing outside the RHS points into the bytes we rewrite.
+fn emit_operand_compare(build: &mut Build, scratch: &mut [u8], saved: usize) {
+    build.stack = build.stack - 1;
+    if build.next == saved + 4 && scratch[saved + 1] == 0x8B
+        && scratch[saved + 2] == 0x45 {
+        let displacement: u8 = scratch[saved + 3];
+        build.next = saved;
+        emit(build, scratch, 0x3B); emit(build, scratch, 0x45); // cmp eax,[rbp+disp8]
+        emit(build, scratch, displacement);
+        return;
+    }
+    if build.next == saved + 6 && scratch[saved + 1] == 0xB8 {
+        let immediate_value: u32 = get32(scratch, saved + 2);
+        build.next = saved;
+        if immediate_value <= 127 {
+            emit(build, scratch, 0x83); emit(build, scratch, 0xF8); // cmp eax,simm8
+            emit(build, scratch, immediate_value as u8);
+        } else {
+            emit(build, scratch, 0x3D); // cmp eax,imm32
+            immediate(build, scratch, immediate_value);
+        }
+        return;
+    }
+    emit(build, scratch, 0x59); // pop rcx (left)
+    emit(build, scratch, 0x39); emit(build, scratch, 0xC1); // cmp ecx,eax
+}
+
+fn compare_and_branch(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    test: &mut Comparison) {
+    expression(source, build, scratch);
+    let left_known: bool = build.known_i32;
+    let left: i32 = build.known_value;
+    let branch: u8 = false_branch(source, build);
+    if build.bad { return; }
+    let saved: usize = build.next;
+    save_left(build, scratch);
+    expression(source, build, scratch);
+    if build.bad { return; }
+    test.known = left_known && build.known_i32;
+    test.value = test.known && known_comparison(branch, left, build.known_value);
+    emit_operand_compare(build, scratch, saved);
+    emit(build, scratch, 0x0F); emit(build, scratch, branch);
+    test.jump = build.next;
+    immediate(build, scratch, 0);
+}
+
+// Both arms are parsed and checked; each leaves one i32 in EAX with the
+// same stack it entered with. Neither arm executes the other arm's traps.
+fn conditional(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    let stack: usize = build.stack;
+    var test: Comparison = Comparison { known: false, value: false, jump: 0 };
+    compare_and_branch(source, build, scratch, &mut test);
+    expect(source, build, 123);
+    expression(source, build, scratch);
+    expect(source, build, 125);
+    keyword(source, build, "else");
+    expect(source, build, 123);
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    let first_known: bool = build.known_i32;
+    let first_value: i32 = build.known_value;
+    emit(build, scratch, 0xE9); // jmp past second arm
+    let to_end: usize = build.next;
+    immediate(build, scratch, 0);
+    let second_arm: usize = build.next;
+    patch_branch(build, scratch, test.jump, second_arm);
+    expression(source, build, scratch);
+    expect(source, build, 125);
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    let join: usize = build.next;
+    patch_branch(build, scratch, to_end, join);
+    // Preserve selected-arm folding only when evaluating the condition
+    // is known not to trap. Unknown comparisons keep the runtime check.
+    if !test.known {
+        build.known_i32 = false;
+    } else {
+        if test.value {
+            build.known_i32 = first_known;
+            build.known_value = first_value;
+        }
+    }
+}
+
+fn reserved(source: &[u8], build: &Build) bool {
+    return word_is(source, build, "as")
+        || word_is(source, build, "break")
+        || word_is(source, build, "const")
+        || word_is(source, build, "continue")
+        || word_is(source, build, "else")
+        || word_is(source, build, "enum")
+        || word_is(source, build, "false")
+        || word_is(source, build, "fn")
+        || word_is(source, build, "for")
+        || word_is(source, build, "if")
+        || word_is(source, build, "in")
+        || word_is(source, build, "let")
+        || word_is(source, build, "match")
+        || word_is(source, build, "mut")
+        || word_is(source, build, "pub")
+        || word_is(source, build, "return")
+        || word_is(source, build, "struct")
+        || word_is(source, build, "true")
+        || word_is(source, build, "unsafe")
+        || word_is(source, build, "use")
+        || word_is(source, build, "var")
+        || word_is(source, build, "while")
+        || word_is(source, build, "i32")
+        || word_is(source, build, "main");
+}
+
+fn read_parameter(source: &[u8], build: &mut Build) {
+    if !word(source, build) || reserved(source, build) || parameter_index(source, build) != 0 {
+        build.bad = true; return;
+    }
+    if build.parameters == 0 {
+        build.first_parameter_start = build.word_start;
+        build.first_parameter_size = build.word_size;
+    } else {
+        build.second_parameter_start = build.word_start;
+        build.second_parameter_size = build.word_size;
+    }
+    build.parameters = build.parameters + 1;
+    expect(source, build, 58);
+    keyword(source, build, "i32");
+}
+
+fn open_body(source: &[u8], build: &mut Build, ceiling: usize) bool {
+    expect(source, build, 123);
+    if build.bad || !word(source, build) { build.bad = true; return false; }
+    if !word_is(source, build, "let") && !word_is(source, build, "var") { return false; }
+    // The proven ceiling is at least 888. Locals own 16 name spans in
+    // the 128 bytes below it until this body has been emitted. This is
+    // below any declaration metadata and above all previously emitted code.
+    let limit: usize = ceiling - 128;
+    if build.next > limit { build.bad = true; return false; }
+    build.limit = limit;
+    return true;
+}
+
+fn local_flag(index: usize) u32 {
+    return (1 as u32) << ((index - 1) as u32);
+}
+
+fn store_local(build: &mut Build, scratch: &mut [u8], index: usize) {
+    emit(build, scratch, 0x89); emit(build, scratch, 0x45); // mov [rbp+disp8], eax
+    emit(build, scratch, local_displacement(index));
+}
+
+fn read_owned_i32_pair(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    start: usize, size: usize, changeable: bool) {
+    if build.locals > 14 { build.bad = true; return; }
+    if build.limit > scratch.len || 128 > scratch.len - build.limit {
+        build.bad = true; return;
+    }
+    var existing: usize = 1;
+    while existing <= build.locals {
+        if is_owned_i32_pair(build, scratch, existing) { build.bad = true; return; }
+        if build.bad { return; }
+        existing = existing + 1;
+    }
+    keyword(source, build, "i32");
+    expect(source, build, 59);
+    expect(source, build, 50); // literal 2
+    expect(source, build, 93);
+    expect(source, build, 61);
+    expect(source, build, 91);
+    if build.bad { return; }
+    let high: usize = build.locals + 1;
+    let low: usize = high + 1;
+    let stack: usize = build.stack;
+    expression(source, build, scratch);
+    expect(source, build, 44);
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    store_local(build, scratch, low);
+    if build.bad { return; }
+    expression(source, build, scratch);
+    expect(source, build, 93);
+    expect(source, build, 59);
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    store_local(build, scratch, high);
+    if build.bad { return; }
+
+    // Both stores have been emitted, and only then does the owner become
+    // visible. The first new physical slot has no name, even on reuse.
+    let shadow: usize = build.limit + (high - 1) * 8;
+    let owner: usize = shadow + 8;
+    put32(scratch, shadow, 0);
+    put32(scratch, shadow + 4, 0);
+    put32(scratch, owner, start as u32);
+    put32(scratch, owner + 4, (size as u32) | 0x80000000);
+    // Only the named, fully initialized owner can grant element writes.
+    // Its unnamed companion never receives a mutability bit.
+    if changeable {
+        build.mutable_locals = build.mutable_locals | local_flag(low);
+    }
+    build.locals = low;
+}
+
+fn read_local(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    changeable: bool, pair_mode: u8) {
+    if build.locals == 16 || !word(source, build) || reserved(source, build)
+        || parameter_index(source, build) != 0 || local_index(source, build, scratch) != 0 {
+        build.bad = true; return;
+    }
+    if build.bad { return; }
+    let start: usize = build.word_start;
+    let size: usize = build.word_size;
+    expect(source, build, 58);
+    if !build.bad && pair_mode != 0 && take(source, build, 91) {
+        if changeable && pair_mode != 2 { build.bad = true; return; }
+        read_owned_i32_pair(source, build, scratch, start, size, changeable);
+        return;
+    }
+    keyword(source, build, "i32");
+    expect(source, build, 61);
+    if build.bad { return; }
+    expression(source, build, scratch);
+    expect(source, build, 59);
+    if build.bad { return; }
+    store_local(build, scratch, build.locals + 1);
+    if build.bad { return; }
+    // Only earlier declarations are visible while parsing this initializer.
+    let slot: usize = build.limit + build.locals * 8;
+    put32(scratch, slot, start as u32);
+    put32(scratch, slot + 4, size as u32);
+    build.locals = build.locals + 1;
+    if changeable {
+        build.mutable_locals = build.mutable_locals | local_flag(build.locals);
+    }
+}
+
+fn assign_i32_pair_element(source: &[u8], build: &mut Build,
+    scratch: &mut [u8], owner: usize) {
+    let slot: usize = i32_pair_slot(source, build, owner);
+    if slot == 0 { return; }
+    expect(source, build, 61);
+    if build.bad { return; }
+    let stack: usize = build.stack;
+    expression(source, build, scratch);
+    expect(source, build, 59);
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    store_local(build, scratch, slot);
+}
+
+fn assign_local(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    let index: usize = local_index(source, build, scratch);
+    if index == 0 || (build.mutable_locals & local_flag(index)) == 0 {
+        build.bad = true; return;
+    }
+    if build.bad { return; }
+    if is_owned_i32_pair(build, scratch, index) {
+        assign_i32_pair_element(source, build, scratch, index);
+        return;
+    }
+    if build.bad { return; }
+    expect(source, build, 61);
+    expression(source, build, scratch);
+    expect(source, build, 59);
+    if build.bad { return; }
+    store_local(build, scratch, index);
+}
+
+fn update_statement(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    if word_is(source, build, "while") {
+        emit_while(source, build, scratch);
+    } else {
+        assign_local(source, build, scratch);
+    }
+}
+
+fn emit_while(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+    if build.depth == 32 { build.bad = true; return; }
+    build.depth = build.depth + 1;
+    let start: usize = build.next;
+    let stack: usize = build.stack;
+    var test: Comparison = Comparison { known: false, value: false, jump: 0 };
+    compare_and_branch(source, build, scratch, &mut test);
+    expect(source, build, 123);
+    while !build.bad && !take(source, build, 125) {
+        if !word(source, build) { build.bad = true; }
+        if !build.bad { update_statement(source, build, scratch); }
+    }
+    build.depth = build.depth - 1;
+    if build.bad || build.stack != stack { build.bad = true; return; }
+    emit(build, scratch, 0xE9); // jmp back to evaluate the condition again
+    let back: usize = build.next;
+    immediate(build, scratch, 0);
+    patch_branch(build, scratch, back, start);
+    let done: usize = build.next;
+    patch_branch(build, scratch, test.jump, done);
+}
+
+fn read_until_return(source: &[u8], build: &mut Build, scratch: &mut [u8], pair_mode: u8) {
+    while !build.bad && (word_is(source, build, "let") || word_is(source, build, "var")) {
+        let changeable: bool = word_is(source, build, "var");
+        read_local(source, build, scratch, changeable, pair_mode);
+        if !build.bad && !word(source, build) { build.bad = true; }
+    }
+    while !build.bad && !word_is(source, build, "return") {
+        update_statement(source, build, scratch);
+        if !build.bad && !word(source, build) { build.bad = true; }
+    }
+}
+
+fn emit_stack_frame(build: &mut Build, scratch: &mut [u8], bytes: u8) {
+    emit(build, scratch, 0x48); emit(build, scratch, 0x83);
+    emit(build, scratch, 0xEC); emit(build, scratch, bytes); // sub rsp, bytes
+}
+
+fn emit_function(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    records: &RecordTable, pair_mode: u8) usize {
+    keyword(source, build, "fn");
+    if !word(source, build) || build.functions == 64 || lookup(source, build, scratch) != 0
+        || reserved(source, build)
+        || record_name_taken(source, build, scratch, records.floor, records.count) {
+        build.bad = true; return 0;
+    }
+    let name: usize = build.word_start;
+    let size: usize = build.word_size;
+    build.parameters = 0;
+    expect(source, build, 40);
+    if !take(source, build, 41) {
+        read_parameter(source, build);
+        if !build.bad && take(source, build, 44) {
+            read_parameter(source, build);
+        }
+        expect(source, build, 41);
+    }
+    keyword(source, build, "i32");
+    let has_locals: bool = open_body(source, build, records.floor);
+    if build.bad { return 0; }
+    let position: usize = build.next;
+    emit(build, scratch, 0x55); emit(build, scratch, 0x48);
+    emit(build, scratch, 0x89); emit(build, scratch, 0xE5);
+    // Both frame sizes preserve 16-byte call alignment. Spilling parameters
+    // protects the incoming registers from nested calls and division.
+    if has_locals {
+        emit_stack_frame(build, scratch, 80);
+    } else {
+        if build.parameters != 0 { emit_stack_frame(build, scratch, 16); }
+    }
+    if build.parameters != 0 {
+        emit(build, scratch, 0x89); emit(build, scratch, 0x7D);
+        emit(build, scratch, 0xFC);                          // mov [rbp-4], edi
+        if build.parameters == 2 {
+            emit(build, scratch, 0x89); emit(build, scratch, 0x75);
+            emit(build, scratch, 0xF8);                      // mov [rbp-8], esi
+        }
+    }
+    read_until_return(source, build, scratch, pair_mode);
+    expression(source, build, scratch);
+    expect(source, build, 59);
+    expect(source, build, 125);
+    if !has_locals && build.parameters == 0 {
+        emit(build, scratch, 0x5D); // pop rbp
+    } else {
+        emit(build, scratch, 0xC9); // leave
+    }
+    emit(build, scratch, 0xC3);
+    if build.bad || build.stack != 0 { build.bad = true; return 0; }
+    let slot: usize = build.functions * 12;
+    put32(scratch, slot, name as u32);
+    put32(scratch, slot + 4, size as u32);
+    put32(scratch, slot + 8, (position as u32) | ((build.parameters as u32) << 16));
+    build.functions = build.functions + 1;
+    build.parameters = 0;
+    build.locals = 0;
+    build.mutable_locals = 0;
+    build.limit = records.floor;
+    return position;
+}
+
+fn elf(scratch: &mut [u8], size: u32, entry: u32, literal_layout: bool) {
+    var cursor: usize = 768;
+    while cursor < 888 { scratch[cursor] = 0; cursor = cursor + 1; }
+    put32(scratch, 768, 0x464C457F);
+    put32(scratch, 772, 0x00010102);
+    put32(scratch, 784, 0x003E0002);
+    put32(scratch, 788, 1);
+    put32(scratch, 792, 0x400000 + entry);
+    put32(scratch, 800, 64);
+    put32(scratch, 820, 0x00380040);
+    put32(scratch, 824, 1);
+    put32(scratch, 832, 1);
+    put32(scratch, 836, 5);
+    put32(scratch, 848, 0x400000);
+    put32(scratch, 856, 0x400000);
+    put32(scratch, 864, size);
+    put32(scratch, 872, size);
+    put32(scratch, 880, 4096);
+    if literal_layout {
+        // Keep the historical 132-byte layout for any standalone literal.
+        // There is no section table; Linux loads the virtual, not physical, address.
+        scratch[826] = 64;
+        put32(scratch, 856, 0x4000);
+    }
+}
+
+// An opt-in ELF places its two program headers after the code. Its second
+// load segment is zero-filled memory only, at a separate writable address.
+fn buffered_elf(scratch: &mut [u8], table: usize) {
+    var index: usize = 0;
+    while index < 56 {
+        scratch[table + index] = scratch[832 + index];
+        scratch[832 + index] = 0;
+        index = index + 1;
+    }
+    put32(scratch, 800, (table - 768) as u32);
+    put32(scratch, 824, 2); // e_phnum and e_shentsize, each u16
+    let state: usize = table + 56;
+    put32(scratch, state, 1);         // PT_LOAD
+    put32(scratch, state + 4, 6);     // PF_R | PF_W; never executable
+    put32(scratch, state + 16, 0x800000);
+    put32(scratch, state + 24, 0x800000);
+    put32(scratch, state + 40, 16384); // p_filesz is zero; p_memsz
+    put32(scratch, state + 48, 4096);
+}
+
+// A successful result is the ELF length. Failure returns -1 without touching output.
+// Main is last and accepts the same return expression grammar as helpers.
+fn compile_standalone_mode(source: &[u8], scratch: &mut [u8], output: &mut [u8],
+    pair_mode: u8) i32 {
+    if source.len > 65536 || scratch.len < 888 || scratch.len > 65536 { return -1; }
+    var build: Build = Build {
+        cursor: 0, word_start: 0, word_size: 0, next: 888,
+        limit: scratch.len, locals: 0, mutable_locals: 0, buffered_stdio: false,
+        functions: 0, stack: 0, depth: 0, bad: false,
+        known_i32: false, known_value: 0,
+        parameters: 0,
+        first_parameter_start: 0, first_parameter_size: 0,
+        second_parameter_start: 0, second_parameter_size: 0,
+    };
+    var records: RecordTable = RecordTable { floor: scratch.len, count: 0, fields: 0 };
+    space(source, &mut build);
+    var is_main: bool = false;
+    while !build.bad && build.cursor < source.len && !is_main {
+        let start: usize = build.cursor;
+        if !word(source, &mut build) { return -1; }
+        if word_is(source, &build, "struct") {
+            // Records must precede all emitted functions, so growing their
+            // table can never move down onto previously emitted code.
+            if build.functions != 0 { return -1; }
+            read_record(source, &mut build, scratch, &mut records, start);
+        } else {
+            if !word_is(source, &build, "fn") || !word(source, &mut build) { return -1; }
+            is_main = word_is(source, &build, "main");
+            if !is_main {
+                build.cursor = start;
+                emit_function(source, &mut build, scratch, &records, pair_mode);
+            }
+        }
+        if !is_main { space(source, &mut build); }
+    }
+    if !is_main || build.bad { return -1; }
+    expect(source, &mut build, 40);
+    expect(source, &mut build, 41);
+    keyword(source, &mut build, "i32");
+    let has_locals: bool = open_body(source, &mut build, records.floor);
+    if build.bad { return -1; }
+
+    // Linux initializes _start with a 16-byte-aligned stack. Save its base
+    // without pushing an rbp for a caller: main exits and never returns.
+    let entry: usize = build.next - 768;
+    if has_locals {
+        emit(&mut build, scratch, 0x48); emit(&mut build, scratch, 0x89);
+        emit(&mut build, scratch, 0xE5); // mov rbp, rsp
+        emit_stack_frame(&mut build, scratch, 80);
+    }
+    read_until_return(source, &mut build, scratch, pair_mode);
+    if build.bad { return -1; }
+    space(source, &mut build);
+    let expression_start: usize = build.cursor;
+    var literal_exit: bool = false;
+    var status: i32 = 0;
+    if digit(peek(source, &build)) {
+        status = decimal(source, &mut build);
+        if build.bad { return -1; }
+        // Only a complete literal statement qualifies. Discard the probe
+        // and parse normally if an operator or anything else follows.
+        literal_exit = take(source, &mut build, 59);
+        if !literal_exit { build.cursor = expression_start; }
+    }
+    if literal_exit {
+        if status > 255 { return -1; }
+        exit_code(&mut build, scratch, status as u32);
+    } else {
+        expression(source, &mut build, scratch);
+        expect(source, &mut build, 59);
+        // Unsigned comparison catches negative i32 exit values as well.
+        emit(&mut build, scratch, 0x3D); immediate(&mut build, scratch, 255);
+        emit(&mut build, scratch, 0x76); emit(&mut build, scratch, 12);
+        exit_code(&mut build, scratch, 101);
+        emit(&mut build, scratch, 0x89); emit(&mut build, scratch, 0xC7);
+        emit(&mut build, scratch, 0xB8); immediate(&mut build, scratch, 60);
+        emit(&mut build, scratch, 0x0F); emit(&mut build, scratch, 0x05);
+    }
+    expect(source, &mut build, 125);
+    space(source, &mut build);
+    if build.bad || build.stack != 0 || build.cursor != source.len { return -1; }
+    if !literal_exit && build.known_i32
+        && (build.known_value < 0 || build.known_value > 255) { return -1; }
+    let table: usize = build.next;
+    if build.buffered_stdio {
+        // Local names are dead; declaration metadata remains intact.
+        build.limit = records.floor;
+        var padding: usize = 0;
+        while padding < 112 && !build.bad {
+            emit(&mut build, scratch, 0);
+            padding = padding + 1;
+        }
+    }
+    let length: usize = build.next - 768;
+    if build.bad || output.len < length { return -1; }
+    elf(scratch, length as u32, entry as u32, literal_exit && length == 132);
+    if build.buffered_stdio { buffered_elf(scratch, table); }
+    var index: usize = 0;
+    while index < length {
+        output[index] = scratch[768 + index];
+        index = index + 1;
+    }
+    return length as i32;
+}
+
+pub fn compile_standalone(source: &[u8], scratch: &mut [u8], output: &mut [u8]) i32 {
+    return compile_standalone_mode(source, scratch, output, 2);
+}

@@ -1,0 +1,6 @@
+fn main() i32 {
+    let first: i32 = std::read_stdin_byte() - 64;
+    var second: i32 = 40;
+    second = first + second;
+    return first + second;
+}
