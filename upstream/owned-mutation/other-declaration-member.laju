@@ -1,0 +1,14 @@
+struct Probe { before: i32, tag: u8, result: i32, after: i32 }
+struct Other { secret: i32 }
+
+fn run(key: i32) i32 {
+    var probe: Probe = Probe { result: key, after: 9, tag: 17, before: 3 };
+    probe.secret = 7;
+    probe.result = probe.result + probe.before;
+    return probe.result + probe.after;
+}
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte();
+    return run(key);
+}

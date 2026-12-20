@@ -1,0 +1,201 @@
+{
+  "cases": {
+    "C01": {
+      "key": "build-known-value-mut",
+      "prior": false,
+      "role": "old",
+      "status": 65
+    },
+    "C02": {
+      "key": "build-known-value-mut",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C03": {
+      "key": "probe-neighbors",
+      "prior": false,
+      "role": "old",
+      "status": 65
+    },
+    "C04": {
+      "key": "probe-neighbors",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C05": {
+      "key": "probe-reordered",
+      "prior": false,
+      "role": "old",
+      "status": 65
+    },
+    "C06": {
+      "key": "probe-reordered",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C07": {
+      "key": "historical-scalar-loop",
+      "prior": false,
+      "role": "old",
+      "status": 0
+    },
+    "C08": {
+      "key": "historical-scalar-loop",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C09": {
+      "key": "build-immutable-control",
+      "prior": false,
+      "role": "old",
+      "status": 0
+    },
+    "C10": {
+      "key": "build-immutable-control",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C11": {
+      "key": "probe-immutable-control",
+      "prior": false,
+      "role": "old",
+      "status": 0
+    },
+    "C12": {
+      "key": "probe-immutable-control",
+      "prior": false,
+      "role": "candidate",
+      "status": 0
+    },
+    "C13": {
+      "key": "other-declaration-member",
+      "prior": false,
+      "role": "candidate",
+      "status": 65
+    },
+    "C14": {
+      "key": "non-i32-lhs",
+      "prior": false,
+      "role": "candidate",
+      "status": 65
+    },
+    "C15": {
+      "key": "unknown-member",
+      "prior": false,
+      "role": "candidate",
+      "status": 65
+    },
+    "C16": {
+      "key": "immutable-assignment",
+      "prior": false,
+      "role": "candidate",
+      "status": 65
+    },
+    "C17": {
+      "key": "whole-local-write",
+      "prior": false,
+      "role": "candidate",
+      "status": 65
+    },
+    "C18": {
+      "key": "build-known-value-mut",
+      "prior": true,
+      "role": "candidate",
+      "status": 73
+    },
+    "C19": {
+      "key": "other-declaration-member",
+      "prior": true,
+      "role": "candidate",
+      "status": 65
+    }
+  },
+  "historical_parity": {
+    "build-immutable-control": {
+      "bytes": 514,
+      "sha256": "e5b4ec92611c0a2af30810d20776040cdb13b7c80a05a1ddc33549111bd7faa3"
+    },
+    "historical-scalar-loop": {
+      "bytes": 461,
+      "sha256": "044f3bd75dc92d0c39b0bbff50cf2c3507457d2ebe6621a0998c26af810bf844"
+    },
+    "probe-immutable-control": {
+      "bytes": 543,
+      "sha256": "222fc0f6c2c8be1a082eb98635b0e9f7c73f3096a1ba82b2f900463ec7dbc94c"
+    }
+  },
+  "inputs": {
+    "build-immutable-control": {
+      "bytes": 1228,
+      "path": "upstream/owned-records/build-known-value.laju",
+      "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f"
+    },
+    "build-known-value-mut": {
+      "bytes": 1326,
+      "path": "upstream/owned-mutation/build-known-value-mut.laju",
+      "sha256": "a9abcf841753eb3f47fc196a467bbd5bede0c84e859005677e72ce76c4ee40eb"
+    },
+    "historical-scalar-loop": {
+      "bytes": 473,
+      "path": "upstream/leading-records/scalar-control.laju",
+      "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd"
+    },
+    "immutable-assignment": {
+      "bytes": 372,
+      "path": "upstream/owned-mutation/immutable-assignment.laju",
+      "sha256": "f4d2428d5abddb4fcd5c1ca6255240f6b9af15cb6f1d0bede962ab419c6518c2"
+    },
+    "non-i32-lhs": {
+      "bytes": 354,
+      "path": "upstream/owned-mutation/non-i32-lhs.laju",
+      "sha256": "c7afa8363f5f08c52ec856eca646f8076a930ece4a9afe26508efa3c1dc0cee5"
+    },
+    "other-declaration-member": {
+      "bytes": 386,
+      "path": "upstream/owned-mutation/other-declaration-member.laju",
+      "sha256": "0cbb7e11baa50f5074de30d00728b81d1ac958347bc8ab951155cf659da453e5"
+    },
+    "probe-immutable-control": {
+      "bytes": 776,
+      "path": "upstream/owned-records/nested-owned.laju",
+      "sha256": "ecf6936471f4981efc18cf2e24aedb0220b7e4681dc02b15eb6db11dbd756637"
+    },
+    "probe-neighbors": {
+      "bytes": 372,
+      "path": "upstream/owned-mutation/probe-neighbors.laju",
+      "sha256": "79531999ffaa26cedee5487756c1fbacc9d69d130f679b9ac3923a287228de0d"
+    },
+    "probe-reordered": {
+      "bytes": 372,
+      "path": "upstream/owned-mutation/probe-reordered.laju",
+      "sha256": "38c59eae42b92a65b6da2c3ee28cfb5c5a97d353fbfe125a0408f9dbcd5d0540"
+    },
+    "unknown-member": {
+      "bytes": 357,
+      "path": "upstream/owned-mutation/unknown-member.laju",
+      "sha256": "43600f30e31a123f8f3987ab41a9bcdf78fa7f139ab63dd45d794e12e1978426"
+    },
+    "whole-local-write": {
+      "bytes": 354,
+      "path": "upstream/owned-mutation/whole-local-write.laju",
+      "sha256": "059bd68fa7d067d33a0d18055309e5cc37c1b91f02c84973ffe2c46fed3e3f69"
+    }
+  },
+  "workers": {
+    "candidate": {
+      "bytes": 65519,
+      "path": "upstream/stage0-owned-i32-mutation.laju",
+      "sha256": "b83b850b67fc5a2fc8ce7b93660d148c588a1efa58b531489c01784e6e44e151"
+    },
+    "old": {
+      "bytes": 64149,
+      "path": "upstream/stage0-owned-records.laju",
+      "sha256": "2872face2b9ca5694304418f5bc99675bb9d97b7d2694988d749c283ca664d62"
+    }
+  }
+}
