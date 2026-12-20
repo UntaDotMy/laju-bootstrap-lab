@@ -88,12 +88,13 @@ def safe_docker_path(p):
     need(x == str(p) and re.fullmatch(r"/[A-Za-z0-9_./-]+", x) is not None, "unsuitable stage pathname")
     return x
 
-def elapsed_cmd(argv, cwd, caps=32768, seconds=30, env=None):
+def elapsed_cmd(argv, cwd, caps=32768, seconds=30, env=None, input_file=None):
     # Concurrent bounded capture; cannot allocate an unbounded string from the candidate.
     buffers = [bytearray(), bytearray()]
     start = time.monotonic()
     p = subprocess.Popen(argv, cwd=cwd, env=env if env is not None else HOSTENV,
-                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)
+                         stdin=subprocess.DEVNULL if input_file is None else input_file,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=True)
     try:
         with selectors.DefaultSelector() as selector:
             selector.register(p.stdout,selectors.EVENT_READ,0)
@@ -202,7 +203,7 @@ class Docker:
     @staticmethod
     def bind(host,dest,readonly=True):
         return "type=bind,source="+safe_docker_path(host)+",target="+dest+(",readonly" if readonly else "")
-    def run(self,img,entry,mounts,args=(),build=False,cap=8192):
+    def run(self,img,entry,mounts,args=(),build=False,cap=8192,input_data=None):
         nm="laju-bootstrap-lab-"+uuid.uuid4().hex
         command=[DOCKER,"run","--rm","--pull=never","--network=none","--platform=linux/amd64","--read-only",
                  "--cap-drop=ALL","--security-opt=no-new-privileges:true","--ipc=none","--cgroupns=private",
@@ -223,7 +224,18 @@ class Docker:
         for host,dest,ro in mounts:
             command+=["--mount",self.bind(host,dest,ro)]
         try:
-            return elapsed_cmd(command+[img,*args],self.d,cap,130 if build else 16,env=self.env)
+            if input_data is None:
+                return elapsed_cmd(command+[img,*args],self.d,cap,130 if build else 16,env=self.env)
+            # The only nonempty stdin is the reviewed app-control trial. No
+            # host file is bind-mounted or passed to the compiler as a channel.
+            need(entry=="/bin/app" and not build and not args and len(mounts)==1
+                 and mounts[0][1:]==("/bin/app",True)
+                 and type(input_data) is bytes and len(input_data)==1,
+                 "unexpected application stdin capability")
+            with tempfile.TemporaryFile(dir=self.d) as f:
+                f.write(input_data)
+                f.seek(0)
+                return elapsed_cmd(command+["--interactive",img],self.d,cap,16,env=self.env,input_file=f)
         finally:
             # No unrelated resources touched; ensure a timeout didn't leave a living container.
             r = elapsed_cmd([DOCKER,"rm","--force",nm],self.d,env=self.env,seconds=12)
@@ -275,7 +287,84 @@ def verify(repo,captures,mode,d):
          "verifier result incomplete")
     return r
 
-def experiment(repo,d,q,docker,flavor):
+def verify_source_capability(repo,captures,phase,d):
+    raw=demand([PYTHON,"-I","-S","-B",str(repo/"ci/verify_source_capability.py"),phase,str(captures)],d)
+    return json.loads(raw)
+
+def compiler_source_experiment(repo,d,q,docker,candidate_image,app_image,worker):
+    original=known(repo/"upstream/stage0.laju",PINS["upstream/stage0.laju"])
+    body=known(repo/"tests/source-capability.laju","6fd02ac7740425a73b9e9fac21f782825769a60b352fcdbef66c230f068c9027")
+    need(len(original)==50622 and original[144:].startswith(b"struct Build {")
+         and original[606:].startswith(b"struct Comparison {"),"unexpected exact record cut")
+    pairs=(("full-source-new",original,False),
+           ("full-source-existing",original,True),
+           ("scalar-control",original[:144]+body,False),
+           ("record-prefix",original[:606]+body,False))
+    captures=d/"capability-captures"
+    captures.mkdir(mode=0o700)
+    for label,source,prior in pairs:
+        case=captures/label
+        case.mkdir(mode=0o700)
+        i=d/("capability-"+label+".laju")
+        fresh(i,source,0o444)
+        o=q/("capability-"+label)
+        o.mkdir(mode=0o700)
+        dest=o/"program.elf"
+        if prior:
+            fresh(dest,SENTINEL)
+            old,meta=small_read(dest,MAX_SOURCE)
+            fresh(case/"before.bin",old)
+            fresh(case/"before-id.json",canonical(identity(meta)).encode("ascii"))
+        before=sorted(p.name for p in o.iterdir())
+        r=docker.run(candidate_image,"/bin/worker",[(worker,"/bin/worker",True),(i,"/in/input.laju",True),(o,"/out",False)])
+        after=sorted(p.name for p in o.iterdir())
+        need(set(after)<=NAMES,"unrecognised output in capability test")
+        fresh(case/"input.laju",small_read(i,MAX_SOURCE)[0])
+        fresh(case/"compiler.rc",f"{r[0]}\n".encode("ascii"))
+        fresh(case/"stdout",r[1]); fresh(case/"stderr",r[2])
+        fresh(case/"before-names.json",canonical(before).encode("ascii"))
+        fresh(case/"after-names.json",canonical(after).encode("ascii"))
+        output=None
+        if "program.elf" in after:
+            output,meta=small_read(dest,MAX_SOURCE)
+            need(stat.S_IMODE(meta.st_mode)==0o600,"capability output mode not 0600")
+            fresh(case/"output.elf",output)
+            if prior:
+                fresh(case/"after-id.json",canonical(identity(meta)).encode("ascii"))
+        stage("source-capability/compile",{"case":label,"input_sha256":hash256(source),"input_bytes":len(source),
+              "compiler_status":r[0],"stdout_bytes":len(r[1]),"stderr_bytes":len(r[2]),
+              "supervisor_wall_seconds":r[3],"before_names":before,"after_names":after,
+              "output_bytes":len(output) if output is not None else None,
+              "output_sha256":hash256(output) if output is not None else None})
+    # There is no golden for this particular scalar program. The distinct
+    # verifier checks actual input provenance, reject/no-replace outcomes and
+    # static ELF shape before *any* further target is loaded. Unexpected full
+    # source output is inspected as data, never run as a compiler.
+    first=verify_source_capability(repo,captures,"before",d)
+    stage("source-capability/verified-before",first)
+    exact=known(captures/"scalar-control/output.elf",first["scalar_elf_sha256"])
+    check_static_x64(exact,MAX_SOURCE)
+    control=d/"source-capability-checked.elf"
+    fresh(control,exact,0o500)
+    runs=captures/"native"
+    runs.mkdir(mode=0o700)
+    for label,data in (("a",b"A"),("b",b"B"),("z",b"Z")):
+        app=known(control,first["scalar_elf_sha256"])
+        r=docker.run(app_image,"/bin/app",[(control,"/bin/app",True)],input_data=data)
+        need(known(control,hash256(app))==app,"checked scalar binary changed during run")
+        case=runs/label
+        case.mkdir(mode=0o700)
+        fresh(case/"input",data)
+        fresh(case/"app.sha256",(hash256(app)+"\n").encode("ascii"))
+        fresh(case/"runtime.rc",f"{r[0]}\n".encode("ascii"))
+        fresh(case/"stdout",r[1]); fresh(case/"stderr",r[2])
+        stage("source-capability/runtime",{"case":label,"app_sha256":hash256(app),"native_status":r[0],
+              "stdout_bytes":len(r[1]),"stderr_bytes":len(r[2]),"supervisor_wall_seconds":r[3]})
+    result=verify_source_capability(repo,captures,"after",d)
+    stage("source-capability/verified-after",result)
+    return result
+
+def experiment(repo,d,q,docker,flavor,source_capability=False):
     src=d/"six-only"
     src.mkdir()
     for rel,pin in PINS.items():
@@ -388,16 +477,20 @@ def experiment(repo,d,q,docker,flavor):
                                      runtime_supervisor_wall_seconds=r[3])
     final=verify(repo,cases,"--check",d)
     report.update(verifier=final,scope=NOTE,canonical_upstream=BOOTSTRAP,tool_manifest_sha256=hash256(inventory))
+    if source_capability:
+        report["source_capability"]=compiler_source_experiment(repo,d,q,docker,candidate_image,app_image,worker)
     return report
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--compiler",choices=("gcc","clang"),required=True)
+    ap.add_argument("--source-capability",action="store_true")
     args=ap.parse_args()
+    branch=("experiment/stage0-source-capability-v1" if args.source_capability else "experiment/stage0-ci-v1")
     # The launcher is intentionally not usable as a bypass for a Dot/local capability denial.
     need(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.environ.get("GITHUB_REPOSITORY")==LAB and
-         os.environ.get("GITHUB_REF")=="refs/heads/experiment/stage0-ci-v1" and
+         os.environ.get("GITHUB_REF")==("refs/heads/"+branch) and
          os.environ.get("GITHUB_EVENT_NAME") in ("create","push","workflow_dispatch"),
          "only the reviewed experiment branch on GitHub's hosted lab runner")
     need(os.uname().sysname=="Linux" and os.uname().machine=="x86_64","Linux x86-64 only")
@@ -428,7 +521,7 @@ def main():
         with quota(d,docker.uid,docker.gid) as q:
             stage("isolation/quota",{"bytes":QUOTA,"inodes":NINODES,"noexec":True,"owned_nonroot":True})
             try:
-                result=experiment(repo,d,q,docker,args.compiler)
+                result=experiment(repo,d,q,docker,args.compiler,args.source_capability)
             finally:
                 docker.cleanup()
     # Bounded public data ONLY: exact public inputs/fixture output in hex, no C, compiler,

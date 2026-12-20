@@ -1,0 +1,28 @@
+name: Stage 0 compiler-source capability
+
+"on":
+  create:
+  push:
+    branches: [experiment/stage0-source-capability-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-capability:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-source-capability-v1' && (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed experimental commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Run the original gate, then separately probe compiler-source support
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B ci/supervise.py --compiler gcc --source-capability
