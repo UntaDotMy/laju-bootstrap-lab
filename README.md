@@ -1,2 +1,19 @@
-# laju-bootstrap-lab
-Public sandbox experiments for the temporary Laju Stage 0 bootstrap. Not the production compiler or release.
+# Laju Stage 0 bootstrap lab
+
+Public, isolated Linux x86-64 experiments for bootstrapping [Laju](https://github.com/UntaDotMy/laju). This is not the Laju release repository and does not publish a compiler binary. The temporary bridge translates only pinned, reviewed Laju source to C during the experimental compiler build. The tested Stage 0 compiler itself emits the example Linux executables; those outputs are checked independently before native execution.
+
+## Verified CI evidence
+
+| Gate | Result | Exact CI run |
+| --- | --- | --- |
+| Initial reproducibility check | Three separate hosted Linux runners agreed on the compiled Stage 0 and byte-identical 132-byte outputs for exit 42 and exit 41. | [Runner matrix](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50576562000) |
+| Leading record declarations | 31 compiler cases, including old/new controls. | [Declarations](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50578473918) |
+| Owned immutable fields | 27 compiler cases and six native executions. | [Owned fields](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50579487946) |
+| Shared immutable record read | 39 compiler cases, nine native executions and seven retained byte-identical outputs. | [Shared record](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50580929319) |
+| Emitter compaction and checked literal slices | 53 compiler cases, 21 native executions and 14 byte-identical comparisons. | [Checked slices](https://github.com/UntaDotMy/laju-bootstrap-lab/actions/runs/50581714326) |
+
+The exact CI runs link to the experiment commits and logs. Inspect the final structured evidence, not just a green check. A passing gate includes the expected refused inputs and proof that existing output files were not overwritten where that behavior is tested. Later runs replay their predecessors before accepting new outputs. See the [latest experiment scope](https://github.com/UntaDotMy/laju-bootstrap-lab/blob/76789db9862c0039c561853e7c38eb9b0a4a0885/docs/checked-slice-native-lab.md).
+
+## What remains unverified
+
+The original mixed-parameter `peek` function and the full compiler source remain uncompiled by the lab's Stage 0. This evidence does not establish Stage 1, self-hosting, a formal seed, Windows support, or a release. Sandbox timings include the runner's supervision and are not benchmarks against Rust or Cargo.
