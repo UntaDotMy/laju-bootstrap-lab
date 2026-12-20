@@ -1,0 +1,22 @@
+name: Stage 0 owned record mutation bounded native trials
+
+"on":
+  push:
+    branches: [experiment/stage0-owned-mutation-native-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  owned-mutation-native:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-owned-mutation-native-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Verify pinned traces and run twelve bounded arithmetic tests
+        run: /usr/bin/python3 -I -S -B ci/owned_mutation_native.py
