@@ -1,0 +1,21 @@
+name: Stage 0 first shared byte formal receipt
+"on":
+  push:
+    branches: [experiment/stage0-first-shared-u8-formal-receipt-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  first-formal-receipt:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-first-shared-u8-formal-receipt-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Verify exact scanner receipts without running any output
+        run: /usr/bin/python3 -I -S -B ci/first_formal_receipt.py

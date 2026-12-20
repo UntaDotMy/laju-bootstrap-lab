@@ -1,0 +1,393 @@
+// Receipt-only lab harness. The declarations and scanner helpers below are
+// copied byte for byte from the freshly reviewed first-formal source candidate.
+// This file has no ELF emitter or application execution path.
+
+struct Build {
+    cursor: usize,
+    word_start: usize,
+    word_size: usize,
+    next: usize,
+    limit: usize,
+    functions: usize,
+    stack: usize,
+    depth: usize,
+    bad: bool,
+    known_i32: bool,
+    known_value: i32,
+    parameters: usize,
+    first_parameter_start: usize,
+    first_parameter_size: usize,
+    second_parameter_start: usize,
+    second_parameter_size: usize,
+    locals: usize,
+    mutable_locals: u32,
+    buffered_stdio: bool,
+}
+
+struct RecordTable {
+    floor: usize,
+    count: usize,
+    fields: usize,
+}
+
+fn peek(source: &[u8], build: &Build) u8 {
+    if build.cursor == source.len { return 0; }
+    return source[build.cursor];
+}
+
+fn space(source: &[u8], build: &mut Build) {
+    while build.cursor < source.len {
+        let ch: u8 = source[build.cursor];
+        if ch == 32 || ch == 9 || ch == 10 || ch == 13 {
+            build.cursor = build.cursor + 1;
+        } else {
+            if ch != 47 || build.cursor + 1 == source.len
+                || source[build.cursor + 1] != 47 { return; }
+            build.cursor = build.cursor + 2;
+            while build.cursor < source.len && source[build.cursor] != 10 {
+                build.cursor = build.cursor + 1;
+            }
+        }
+    }
+}
+
+fn take(source: &[u8], build: &mut Build, wanted: u8) bool {
+    space(source, build);
+    if peek(source, build) != wanted { return false; }
+    build.cursor = build.cursor + 1;
+    return true;
+}
+
+fn expect(source: &[u8], build: &mut Build, wanted: u8) {
+    if !take(source, build, wanted) { build.bad = true; }
+}
+
+fn digit(ch: u8) bool { return ch >= 48 && ch <= 57; }
+
+fn letter(ch: u8) bool {
+    return (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || ch == 95;
+}
+
+fn word(source: &[u8], build: &mut Build) bool {
+    space(source, build);
+    build.word_start = build.cursor;
+    build.word_size = 0;
+    if !letter(peek(source, build)) { return false; }
+    while letter(peek(source, build)) || digit(peek(source, build)) {
+        build.cursor = build.cursor + 1;
+    }
+    build.word_size = build.cursor - build.word_start;
+    return true;
+}
+
+fn same(a: &[u8], start: usize, b: &[u8], other: usize, size: usize) bool {
+    var index: usize = 0;
+    while index < size {
+        if a[start + index] != b[other + index] { return false; }
+        index = index + 1;
+    }
+    return true;
+}
+
+fn word_is(source: &[u8], build: &Build, target: &[u8]) bool {
+    return build.word_size == target.len
+        && same(source, build.word_start, target, 0, target.len);
+}
+
+fn keyword(source: &[u8], build: &mut Build, wanted: &[u8]) {
+    if !word(source, build) || !word_is(source, build, wanted) {
+        build.bad = true;
+    }
+}
+
+fn get32(bytes: &[u8], offset: usize) u32 {
+    return (bytes[offset] as u32) | ((bytes[offset + 1] as u32) << 8)
+        | ((bytes[offset + 2] as u32) << 16) | ((bytes[offset + 3] as u32) << 24);
+}
+
+fn put32(bytes: &mut [u8], offset: usize, value: u32) {
+    bytes[offset] = (value & 255) as u8;
+    bytes[offset + 1] = ((value >> 8) & 255) as u8;
+    bytes[offset + 2] = ((value >> 16) & 255) as u8;
+    bytes[offset + 3] = ((value >> 24) & 255) as u8;
+}
+
+fn record_scalar(source: &[u8], build: &Build) u32 {
+    if word_is(source, build, "u8") { return 1; }
+    if word_is(source, build, "i32") { return 2; }
+    if word_is(source, build, "u32") { return 3; }
+    if word_is(source, build, "usize") { return 4; }
+    if word_is(source, build, "bool") { return 5; }
+    return 0;
+}
+
+fn record_scalar_width(kind: u32) usize {
+    if kind == 1 || kind == 5 { return 1; }
+    if kind == 2 || kind == 3 { return 4; }
+    if kind == 4 { return 8; }
+    return 0;
+}
+
+fn record_name_reserved(source: &[u8], build: &Build) bool {
+    return reserved(source, build) || record_scalar(source, build) != 0
+        || word_is(source, build, "i8") || word_is(source, build, "i16")
+        || word_is(source, build, "i64") || word_is(source, build, "i128")
+        || word_is(source, build, "u16") || word_is(source, build, "u64")
+        || word_is(source, build, "u128") || word_is(source, build, "isize")
+        || word_is(source, build, "f32") || word_is(source, build, "f64")
+        || word_is(source, build, "char");
+}
+
+fn record_align_up(end: usize, alignment: usize) usize {
+    // The largest record has 32 fields of at most eight bytes each.
+    return ((end + alignment - 1) / alignment) * alignment;
+}
+
+fn record_row_name_is(source: &[u8], build: &Build, scratch: &[u8], row: usize) bool {
+    let size: usize = get32(scratch, row + 4) as usize;
+    let start: usize = get32(scratch, row) as usize;
+    return size == build.word_size && same(source, build.word_start, source, start, size);
+}
+
+fn record_name_taken(source: &[u8], build: &Build, scratch: &[u8], floor: usize, count: usize) bool {
+    var top: usize = scratch.len;
+    var index: usize = 0;
+    while index < count {
+        if top < floor + 28 { return true; }
+        let row: usize = top - 28;
+        let fields: usize = get32(scratch, row + 8) as usize;
+        if fields == 0 || fields > 32 || fields * 20 > row - floor { return true; }
+        if record_row_name_is(source, build, scratch, row) { return true; }
+        top = row - fields * 20;
+        index = index + 1;
+    }
+    return top != floor;
+}
+
+fn read_record(source: &[u8], build: &mut Build, scratch: &mut [u8],
+    records: &mut RecordTable, declaration_start: usize) {
+    // Never overlap the ELF/code floor at 888. Per unit: at most 8
+    // declarations and 64 fields, at most 32 fields on any one record.
+    if records.count == 8 || records.floor < 916 || !word(source, build)
+        || build.word_size > 128 || record_name_reserved(source, build)
+        || record_name_taken(source, build, scratch, records.floor, records.count) {
+        build.bad = true;
+        return;
+    }
+    let name_start: usize = build.word_start;
+    let name_size: usize = build.word_size;
+    expect(source, build, 123);
+    if build.bad { return; }
+    let header: usize = records.floor - 28;
+    var top: usize = header;
+    var fields: usize = 0;
+    var end: usize = 0;
+    var alignment: usize = 1;
+    var closed: bool = take(source, build, 125);
+    while !build.bad && !closed {
+        if fields == 32 || records.fields + fields == 64 || top < 908
+            || !word(source, build) || build.word_size > 128
+            || record_name_reserved(source, build) {
+            build.bad = true;
+            return;
+        }
+        var previous: usize = header;
+        while previous > top {
+            previous = previous - 20;
+            if record_row_name_is(source, build, scratch, previous) {
+                build.bad = true;
+                return;
+            }
+        }
+        let field_start: usize = build.word_start;
+        let field_size: usize = build.word_size;
+        expect(source, build, 58);
+        if build.bad || !word(source, build) { build.bad = true; return; }
+        let type_start: usize = build.word_start;
+        let kind: u32 = record_scalar(source, build);
+        let width: usize = record_scalar_width(kind);
+        if width == 0 { build.bad = true; return; }
+        let offset: usize = record_align_up(end, width);
+        top = top - 20;
+        put32(scratch, top, field_start as u32);
+        put32(scratch, top + 4, field_size as u32);
+        put32(scratch, top + 8, kind);
+        put32(scratch, top + 12, type_start as u32);
+        put32(scratch, top + 16, offset as u32);
+        fields = fields + 1;
+        end = offset + width;
+        if width > alignment { alignment = width; }
+        closed = take(source, build, 125);
+        if !closed {
+            expect(source, build, 44);
+            if !build.bad { closed = take(source, build, 125); }
+        }
+    }
+    if build.bad || fields == 0 { build.bad = true; return; }
+    // Commit only after the complete declaration. Invalid prefixes may
+    // touch private scratch, but cannot become a visible record or ELF.
+    put32(scratch, header, name_start as u32);
+    put32(scratch, header + 4, name_size as u32);
+    put32(scratch, header + 8, fields as u32);
+    put32(scratch, header + 12, record_align_up(end, alignment) as u32);
+    put32(scratch, header + 16, alignment as u32);
+    put32(scratch, header + 20, declaration_start as u32);
+    put32(scratch, header + 24, build.cursor as u32);
+    records.floor = top;
+    records.count = records.count + 1;
+    records.fields = records.fields + fields;
+    build.limit = top;
+}
+
+fn parameter_index(source: &[u8], build: &Build) usize {
+    if build.parameters > 0 && build.first_parameter_size == build.word_size
+        && same(source, build.word_start, source, build.first_parameter_start, build.word_size) {
+        return 1;
+    }
+    if build.parameters == 2 && build.second_parameter_size == build.word_size
+        && same(source, build.word_start, source, build.second_parameter_start, build.word_size) {
+        return 2;
+    }
+    return 0;
+}
+
+fn reserved(source: &[u8], build: &Build) bool {
+    return word_is(source, build, "as")
+        || word_is(source, build, "break")
+        || word_is(source, build, "const")
+        || word_is(source, build, "continue")
+        || word_is(source, build, "else")
+        || word_is(source, build, "enum")
+        || word_is(source, build, "false")
+        || word_is(source, build, "fn")
+        || word_is(source, build, "for")
+        || word_is(source, build, "if")
+        || word_is(source, build, "in")
+        || word_is(source, build, "let")
+        || word_is(source, build, "match")
+        || word_is(source, build, "mut")
+        || word_is(source, build, "pub")
+        || word_is(source, build, "return")
+        || word_is(source, build, "struct")
+        || word_is(source, build, "true")
+        || word_is(source, build, "unsafe")
+        || word_is(source, build, "use")
+        || word_is(source, build, "var")
+        || word_is(source, build, "while")
+        || word_is(source, build, "i32")
+        || word_is(source, build, "main");
+}
+
+fn read_parameter(source: &[u8], build: &mut Build, probe: bool) usize {
+    if probe && (build.bad || build.parameters != 0 || build.cursor > source.len || source.len > 65536) {
+        build.bad = true; return 0;
+    }
+    if !word(source, build) || reserved(source, build) || parameter_index(source, build) != 0 {
+        build.bad = true; return 0;
+    }
+    if probe {
+        // Low/high 16 bits hold type start/end; this path never emits.
+        build.bad = true;
+        if !take(source, build, 58) { return 0; }
+        space(source, build);
+        let start: usize = build.cursor;
+        if !take(source, build, 38) || !take(source, build, 91)
+            || !word(source, build) || !word_is(source, build, "u8")
+            || !take(source, build, 93) { return 0; }
+        let end: usize = build.cursor;
+        space(source, build);
+        if peek(source, build) != 44 { return 0; }
+        return start + end * 65536;
+    }
+    if build.parameters == 0 {
+        build.first_parameter_start = build.word_start;
+        build.first_parameter_size = build.word_size;
+    } else {
+        build.second_parameter_start = build.word_start;
+        build.second_parameter_size = build.word_size;
+    }
+    build.parameters = build.parameters + 1;
+    expect(source, build, 58);
+    keyword(source, build, "i32");
+    return 0;
+}
+
+fn receipt_five(output: &mut [u8], pos: usize, value: usize) {
+    output[pos] = (48 + (value / 10000) % 10) as u8;
+    output[pos + 1] = (48 + (value / 1000) % 10) as u8;
+    output[pos + 2] = (48 + (value / 100) % 10) as u8;
+    output[pos + 3] = (48 + (value / 10) % 10) as u8;
+    output[pos + 4] = (48 + value % 10) as u8;
+}
+
+pub fn compile_standalone(source: &[u8], scratch: &mut [u8], output: &mut [u8]) i32 {
+    if source.len > 65536 || scratch.len < 888 || scratch.len > 65536 || output.len < 28 {
+        return -2;
+    }
+    var build: Build = Build {
+        cursor: 0, word_start: 0, word_size: 0, next: 888,
+        limit: scratch.len, locals: 0, mutable_locals: 0, buffered_stdio: false,
+        functions: 0, stack: 0, depth: 0, bad: false,
+        known_i32: false, known_value: 0,
+        parameters: 0,
+        first_parameter_start: 0, first_parameter_size: 0,
+        second_parameter_start: 0, second_parameter_size: 0,
+    };
+    var records: RecordTable = RecordTable { floor: scratch.len, count: 0, fields: 0 };
+    var r: usize = 0;
+    while r < 2 {
+        space(source, &mut build);
+        let declaration: usize = build.cursor;
+        keyword(source, &mut build, "struct");
+        if build.bad { return -2; }
+        read_record(source, &mut build, scratch, &mut records, declaration);
+        if build.bad { return -2; }
+        r = r + 1;
+    }
+    if records.count != 2 || records.fields != 22 { return -2; }
+    keyword(source, &mut build, "fn");
+    keyword(source, &mut build, "peek");
+    expect(source, &mut build, 40);
+    if build.bad { return -2; }
+    let resume: usize = build.cursor;
+    let prior_start: usize = build.word_start;
+    let prior_size: usize = build.word_size;
+
+    let packed: usize = read_parameter(source, &mut build, true);
+    let stop: usize = build.cursor;
+    if !build.bad || build.parameters != 0
+        || build.first_parameter_start != 0 || build.first_parameter_size != 0
+        || build.second_parameter_start != 0 || build.second_parameter_size != 0 { return -2; }
+
+    build.cursor = resume;
+    build.word_start = prior_start;
+    build.word_size = prior_size;
+    build.bad = false;
+    let legacy: usize = read_parameter(source, &mut build, false);
+    let refused_at: usize = build.cursor;
+    if legacy != 0 || !build.bad || build.parameters != 1
+        || build.first_parameter_start < resume || build.first_parameter_size == 0
+        || build.second_parameter_start != 0 || build.second_parameter_size != 0
+        || build.word_start != refused_at || build.word_size != 0
+        || refused_at >= source.len || source[refused_at] != 38 { return -2; }
+    if packed == 0 { return -1; }
+
+    let low: usize = packed % 65536;
+    let high: usize = packed / 65536;
+    if low != refused_at || low >= high || high > stop
+        || stop >= source.len || source[stop] != 44 { return -2; }
+
+    output[0] = 76;
+    output[1] = 70;
+    output[2] = 49;
+    output[3] = 58;
+    receipt_five(output, 4, low);
+    output[9] = 58;
+    receipt_five(output, 10, high);
+    output[15] = 58;
+    receipt_five(output, 16, stop);
+    output[21] = 58;
+    receipt_five(output, 22, refused_at);
+    output[27] = 10;
+    return 28;
+}

@@ -1,0 +1,34 @@
+// Standalone bootstrap experiment. No dependency on src/ or host I/O.
+// It does not yet compile this source file or qualify as Seed A/Stage0.
+struct Build {
+    cursor: usize,
+    word_start: usize,
+    word_size: usize,
+    next: usize,
+    limit: usize,
+    functions: usize,
+    stack: usize,
+    depth: usize,
+    bad: bool,
+    known_i32: bool,
+    known_value: i32,
+    parameters: usize,
+    first_parameter_start: usize,
+    first_parameter_size: usize,
+    second_parameter_start: usize,
+    second_parameter_size: usize,
+    locals: usize,
+    mutable_locals: u32,
+    buffered_stdio: bool,
+}
+
+struct Comparison {
+    known: bool,
+    value: bool,
+    jump: usize,
+}
+
+fn peek(source:   &[u8], build: &Build) u8 {
+    if build.cursor == source.len { return 0; }
+    return source[build.cursor];
+}
