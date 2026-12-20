@@ -70,3 +70,5 @@ successor builds to a fixed point, including audited functional output.
 
 Supervisor wall times measure these isolated invocations only. They are not
 toolchain, target or Rust comparison results.
+
+CI wall times include Docker and the supervisor. They are not a Laju/Rust performance benchmark. These runs do not make the temporary bootstrap an official seed.
