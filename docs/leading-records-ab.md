@@ -53,3 +53,5 @@ not prove private scratch metadata bytes, record construction,
 record-typed parameters, member operations, self-hosting, Stage 1, a
 formal Seed A, production readiness, platform coverage, or any performance
 claim. Timings in the evidence are supervisor wall times including Docker.
+
+The original compiler and the record-declaration candidate are built from fresh sources in the same job. A successful fixture with declarations is not evidence that record fields can be read or written inside functions.
