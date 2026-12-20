@@ -1,0 +1,9 @@
+fn get(n: i32) i32 {
+    let tile: [i32; 2] = [n, n + 35];
+    return tile[1];
+}
+fn main() i32 {
+    let base: i32 = 5;
+    let tile: i32 = 1 + get(base + 1);
+    return tile;
+}

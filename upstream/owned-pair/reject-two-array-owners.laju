@@ -1,0 +1,5 @@
+fn main() i32 {
+    let pair: [i32; 2] = [41, 42];
+    let other: [i32; 2] = [43, 44];
+    return other[0];
+}

@@ -1,0 +1,9 @@
+fn helper(i: i32) i32 {
+    let stale: i32 = i;
+    let next: i32 = stale + 1;
+    return next;
+}
+fn main() i32 {
+    let live: [i32; 2] = [helper(40), 42];
+    return live[1];
+}

@@ -1,0 +1,28 @@
+name: Stage 0 immutable owned i32 pair
+
+"on":
+  create:
+  push:
+    branches: [experiment/stage0-owned-i32-pair-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  owned-pair:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-owned-i32-pair-v1' && (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Compare prior and owned i32 pair outputs in the fixed sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B ci/owned_pair_lab.py

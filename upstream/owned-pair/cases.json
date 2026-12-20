@@ -1,0 +1,1402 @@
+{
+  "cases": {
+    "pair-accept-first": {
+      "key": "accept-first",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-first-existing": {
+      "key": "accept-first",
+      "prior": true,
+      "role": "pair",
+      "status": 73
+    },
+    "pair-accept-first-repeat": {
+      "key": "accept-first",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-helper-scope": {
+      "key": "accept-helper-scope",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-last-cells": {
+      "key": "accept-last-cells",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-neighbors-and-record": {
+      "key": "accept-neighbors-and-record",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-overwritten-shadow": {
+      "key": "accept-overwritten-shadow",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-second": {
+      "key": "accept-second",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-signed-width": {
+      "key": "accept-signed-width",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-accept-two-live-values": {
+      "key": "accept-two-live-values",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-bad-semicolon": {
+      "key": "bad-semicolon",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-bad-semicolon-existing": {
+      "key": "bad-semicolon",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-control-one-byte": {
+      "key": "control-one-byte",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-control-scalars": {
+      "key": "control-scalars",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-control-two-reads": {
+      "key": "control-two-reads",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-exit42": {
+      "key": "exit42",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-full-historical": {
+      "key": "full-historical",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-full-pair": {
+      "key": "full-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-full-pair-existing": {
+      "key": "full-pair",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-full-prior": {
+      "key": "full-prior",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-full-records": {
+      "key": "full-records",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-leading-records": {
+      "key": "leading-records",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-pair-one-byte": {
+      "key": "pair-one-byte",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-pair-one-byte-repeat": {
+      "key": "pair-one-byte",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "pair-reject-bare-pair": {
+      "key": "reject-bare-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-borrow-element": {
+      "key": "reject-borrow-element",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-borrow-pair": {
+      "key": "reject-borrow-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-call-pair": {
+      "key": "reject-call-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-double-index": {
+      "key": "reject-double-index",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-duplicate-name": {
+      "key": "reject-duplicate-name",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-duplicate-pair-name": {
+      "key": "reject-duplicate-pair-name",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-duplicate-pair-name-existing": {
+      "key": "reject-duplicate-pair-name",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-earlier-helper-owner": {
+      "key": "reject-earlier-helper-owner",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-index-expression": {
+      "key": "reject-index-expression",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-index-negative": {
+      "key": "reject-index-negative",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-index-two": {
+      "key": "reject-index-two",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-index-two-existing": {
+      "key": "reject-index-two",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-initializer-semicolon": {
+      "key": "reject-initializer-semicolon",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-initializer-semicolon-existing": {
+      "key": "reject-initializer-semicolon",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-insufficient-cells": {
+      "key": "reject-insufficient-cells",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-insufficient-cells-after-pair": {
+      "key": "reject-insufficient-cells-after-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-multiple-digit-index": {
+      "key": "reject-multiple-digit-index",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-mutable-pair": {
+      "key": "reject-mutable-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-not-i32-value": {
+      "key": "reject-not-i32-value",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-not-literal-index": {
+      "key": "reject-not-literal-index",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-other-element-type": {
+      "key": "reject-other-element-type",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-other-extent": {
+      "key": "reject-other-extent",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-other-extent-width": {
+      "key": "reject-other-extent-width",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-pass-pair": {
+      "key": "reject-pass-pair",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-scalar-owner": {
+      "key": "reject-scalar-owner",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-stale-shadow": {
+      "key": "reject-stale-shadow",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-stale-shadow-existing": {
+      "key": "reject-stale-shadow",
+      "prior": true,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-too-few-elements": {
+      "key": "reject-too-few-elements",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-too-many-elements": {
+      "key": "reject-too-many-elements",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-two-array-owners": {
+      "key": "reject-two-array-owners",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-visible-too-soon-first": {
+      "key": "reject-visible-too-soon-first",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-visible-too-soon-second": {
+      "key": "reject-visible-too-soon-second",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-write-element": {
+      "key": "reject-write-element",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-reject-write-owner": {
+      "key": "reject-write-owner",
+      "prior": false,
+      "role": "pair",
+      "status": 65
+    },
+    "pair-return41": {
+      "key": "return41",
+      "prior": false,
+      "role": "pair",
+      "status": 0
+    },
+    "prior-accept-first": {
+      "key": "accept-first",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-helper-scope": {
+      "key": "accept-helper-scope",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-last-cells": {
+      "key": "accept-last-cells",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-neighbors-and-record": {
+      "key": "accept-neighbors-and-record",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-overwritten-shadow": {
+      "key": "accept-overwritten-shadow",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-second": {
+      "key": "accept-second",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-signed-width": {
+      "key": "accept-signed-width",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-accept-two-live-values": {
+      "key": "accept-two-live-values",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-bad-semicolon": {
+      "key": "bad-semicolon",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-bad-semicolon-existing": {
+      "key": "bad-semicolon",
+      "prior": true,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-control-one-byte": {
+      "key": "control-one-byte",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "prior-control-scalars": {
+      "key": "control-scalars",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "prior-control-two-reads": {
+      "key": "control-two-reads",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "prior-exit42": {
+      "key": "exit42",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "prior-exit42-existing": {
+      "key": "exit42",
+      "prior": true,
+      "role": "prior",
+      "status": 73
+    },
+    "prior-full-prior": {
+      "key": "full-prior",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-leading-records": {
+      "key": "leading-records",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "prior-pair-one-byte": {
+      "key": "pair-one-byte",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-bare-pair": {
+      "key": "reject-bare-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-borrow-element": {
+      "key": "reject-borrow-element",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-borrow-pair": {
+      "key": "reject-borrow-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-call-pair": {
+      "key": "reject-call-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-double-index": {
+      "key": "reject-double-index",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-duplicate-name": {
+      "key": "reject-duplicate-name",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-duplicate-pair-name": {
+      "key": "reject-duplicate-pair-name",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-earlier-helper-owner": {
+      "key": "reject-earlier-helper-owner",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-index-expression": {
+      "key": "reject-index-expression",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-index-negative": {
+      "key": "reject-index-negative",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-index-two": {
+      "key": "reject-index-two",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-initializer-semicolon": {
+      "key": "reject-initializer-semicolon",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-insufficient-cells": {
+      "key": "reject-insufficient-cells",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-insufficient-cells-after-pair": {
+      "key": "reject-insufficient-cells-after-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-multiple-digit-index": {
+      "key": "reject-multiple-digit-index",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-mutable-pair": {
+      "key": "reject-mutable-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-not-i32-value": {
+      "key": "reject-not-i32-value",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-not-literal-index": {
+      "key": "reject-not-literal-index",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-other-element-type": {
+      "key": "reject-other-element-type",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-other-extent": {
+      "key": "reject-other-extent",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-other-extent-width": {
+      "key": "reject-other-extent-width",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-pass-pair": {
+      "key": "reject-pass-pair",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-scalar-owner": {
+      "key": "reject-scalar-owner",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-stale-shadow": {
+      "key": "reject-stale-shadow",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-too-few-elements": {
+      "key": "reject-too-few-elements",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-too-many-elements": {
+      "key": "reject-too-many-elements",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-two-array-owners": {
+      "key": "reject-two-array-owners",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-visible-too-soon-first": {
+      "key": "reject-visible-too-soon-first",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-visible-too-soon-second": {
+      "key": "reject-visible-too-soon-second",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-write-element": {
+      "key": "reject-write-element",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-reject-write-owner": {
+      "key": "reject-write-owner",
+      "prior": false,
+      "role": "prior",
+      "status": 65
+    },
+    "prior-return41": {
+      "key": "return41",
+      "prior": false,
+      "role": "prior",
+      "status": 0
+    },
+    "records-accept-first": {
+      "key": "accept-first",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-helper-scope": {
+      "key": "accept-helper-scope",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-last-cells": {
+      "key": "accept-last-cells",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-neighbors-and-record": {
+      "key": "accept-neighbors-and-record",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-overwritten-shadow": {
+      "key": "accept-overwritten-shadow",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-second": {
+      "key": "accept-second",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-signed-width": {
+      "key": "accept-signed-width",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-accept-two-live-values": {
+      "key": "accept-two-live-values",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-bad-semicolon": {
+      "key": "bad-semicolon",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-bad-semicolon-existing": {
+      "key": "bad-semicolon",
+      "prior": true,
+      "role": "records",
+      "status": 65
+    },
+    "records-control-one-byte": {
+      "key": "control-one-byte",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    },
+    "records-control-scalars": {
+      "key": "control-scalars",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    },
+    "records-control-two-reads": {
+      "key": "control-two-reads",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    },
+    "records-exit42": {
+      "key": "exit42",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    },
+    "records-exit42-existing": {
+      "key": "exit42",
+      "prior": true,
+      "role": "records",
+      "status": 73
+    },
+    "records-full-records": {
+      "key": "full-records",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-leading-records": {
+      "key": "leading-records",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    },
+    "records-pair-one-byte": {
+      "key": "pair-one-byte",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-bare-pair": {
+      "key": "reject-bare-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-borrow-element": {
+      "key": "reject-borrow-element",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-borrow-pair": {
+      "key": "reject-borrow-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-call-pair": {
+      "key": "reject-call-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-double-index": {
+      "key": "reject-double-index",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-duplicate-name": {
+      "key": "reject-duplicate-name",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-duplicate-pair-name": {
+      "key": "reject-duplicate-pair-name",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-earlier-helper-owner": {
+      "key": "reject-earlier-helper-owner",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-index-expression": {
+      "key": "reject-index-expression",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-index-negative": {
+      "key": "reject-index-negative",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-index-two": {
+      "key": "reject-index-two",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-initializer-semicolon": {
+      "key": "reject-initializer-semicolon",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-insufficient-cells": {
+      "key": "reject-insufficient-cells",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-insufficient-cells-after-pair": {
+      "key": "reject-insufficient-cells-after-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-multiple-digit-index": {
+      "key": "reject-multiple-digit-index",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-mutable-pair": {
+      "key": "reject-mutable-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-not-i32-value": {
+      "key": "reject-not-i32-value",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-not-literal-index": {
+      "key": "reject-not-literal-index",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-other-element-type": {
+      "key": "reject-other-element-type",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-other-extent": {
+      "key": "reject-other-extent",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-other-extent-width": {
+      "key": "reject-other-extent-width",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-pass-pair": {
+      "key": "reject-pass-pair",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-scalar-owner": {
+      "key": "reject-scalar-owner",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-stale-shadow": {
+      "key": "reject-stale-shadow",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-too-few-elements": {
+      "key": "reject-too-few-elements",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-too-many-elements": {
+      "key": "reject-too-many-elements",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-two-array-owners": {
+      "key": "reject-two-array-owners",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-visible-too-soon-first": {
+      "key": "reject-visible-too-soon-first",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-visible-too-soon-second": {
+      "key": "reject-visible-too-soon-second",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-write-element": {
+      "key": "reject-write-element",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-reject-write-owner": {
+      "key": "reject-write-owner",
+      "prior": false,
+      "role": "records",
+      "status": 65
+    },
+    "records-return41": {
+      "key": "return41",
+      "prior": false,
+      "role": "records",
+      "status": 0
+    }
+  },
+  "inputs": {
+    "accept-first": {
+      "bytes": 151,
+      "path": "upstream/owned-pair/accept-first.laju",
+      "sha256": "c8a2c6acb93515d05cc824f164562553f498997494defb3b7b8b4d1e90e0cac6"
+    },
+    "accept-helper-scope": {
+      "bytes": 178,
+      "path": "upstream/owned-pair/accept-helper-scope.laju",
+      "sha256": "d5fec238e25995714fa5892892d0348ef1d4b0ad4369020d2ede23524db6f0dd"
+    },
+    "accept-last-cells": {
+      "bytes": 388,
+      "path": "upstream/owned-pair/accept-last-cells.laju",
+      "sha256": "e07ac31640190aaac1fa425e147b8e70f36813f2ec8ab60d252e18cb8b06d90c"
+    },
+    "accept-neighbors-and-record": {
+      "bytes": 258,
+      "path": "upstream/owned-pair/accept-neighbors-and-record.laju",
+      "sha256": "1cc9524cb19ebd3c34069ec44133110d46a8500c0715dd337557a5e5f980f519"
+    },
+    "accept-overwritten-shadow": {
+      "bytes": 179,
+      "path": "upstream/owned-pair/accept-overwritten-shadow.laju",
+      "sha256": "32104ee0ad55b1f62a3df1fdc6398d95c4e8a7d020d812cb17e7f55944a28696"
+    },
+    "accept-second": {
+      "bytes": 188,
+      "path": "upstream/owned-pair/accept-second.laju",
+      "sha256": "0da5b58277fbdbe393cb40eec1189d75027b02b7e636152364bf16fcca05e37f"
+    },
+    "accept-signed-width": {
+      "bytes": 102,
+      "path": "upstream/owned-pair/accept-signed-width.laju",
+      "sha256": "ffb849bd4a531dbf72dbb6089bfd09278c5c944854d7cd5f43ca9934e2e379c6"
+    },
+    "accept-two-live-values": {
+      "bytes": 133,
+      "path": "upstream/owned-pair/accept-two-live-values.laju",
+      "sha256": "be1d81ac93f5e19744a76cb8f1066f1d968cf09e8ded1cf135183189cdef27fa"
+    },
+    "bad-semicolon": {
+      "bytes": 62,
+      "path": "upstream/missing-semicolon.laju",
+      "sha256": "9e67f025476478ad8ed7054ed7e0ac9e480ec0ac99d81df7f30c9c40fd4b3d2f"
+    },
+    "control-one-byte": {
+      "bytes": 153,
+      "path": "upstream/owned-pair/control-one-byte.laju",
+      "sha256": "8e02180cb0b46e08972f511fa9533230d65adb3e8fdbf87408faa14779dbc1e0"
+    },
+    "control-scalars": {
+      "bytes": 176,
+      "path": "upstream/owned-pair/control-scalars.laju",
+      "sha256": "5d032f0ec0e73d90d2d46c967e2a98e6a9557276b9035913bc5b67a7d99dc36f"
+    },
+    "control-two-reads": {
+      "bytes": 146,
+      "path": "upstream/owned-pair/control-two-reads.laju",
+      "sha256": "56519adbecb0242981838b2d14de6c0bcb3adeb76c5bc1ac6bb7169703a96fc7"
+    },
+    "exit42": {
+      "bytes": 33,
+      "path": "upstream/exit42.laju",
+      "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad"
+    },
+    "full-historical": {
+      "bytes": 50622,
+      "path": "upstream/stage0.laju",
+      "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd"
+    },
+    "full-pair": {
+      "bytes": 61944,
+      "path": "upstream/stage0-owned-pair-opt-in.laju",
+      "sha256": "277e90056009cf7102dc84c74fde2a8c4a11ed53c990553d91a218d67934e338"
+    },
+    "full-prior": {
+      "bytes": 61945,
+      "path": "upstream/stage0-owned-pair-prior.laju",
+      "sha256": "e1cb46c53b2196b062e4d7936d664a600c5aa9080b91ccb50824653b3fb0a028"
+    },
+    "full-records": {
+      "bytes": 57335,
+      "path": "upstream/stage0-records.laju",
+      "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532"
+    },
+    "leading-records": {
+      "bytes": 360,
+      "path": "upstream/leading-records/header-pair-helper.laju",
+      "sha256": "5e0ad803dba94b98975c5a524a7a3b2faa48fbd346361be06a8f30cab48f2853"
+    },
+    "pair-one-byte": {
+      "bytes": 148,
+      "path": "upstream/owned-pair/pair-one-byte.laju",
+      "sha256": "872cf02ada0df97ded982e0e39728ea6da586d10abcac8603e6745b2668d0739"
+    },
+    "reject-bare-pair": {
+      "bytes": 70,
+      "path": "upstream/owned-pair/reject-bare-pair.laju",
+      "sha256": "fcf0a9dbfe03e965bd8dc00b7c2907a9e73ad8813722938407d323bb6bccb803"
+    },
+    "reject-borrow-element": {
+      "bytes": 74,
+      "path": "upstream/owned-pair/reject-borrow-element.laju",
+      "sha256": "87759f73357a08c6f5f2f136b721d06ecbcef5b6d6bbfacf7bb6d28a96009032"
+    },
+    "reject-borrow-pair": {
+      "bytes": 71,
+      "path": "upstream/owned-pair/reject-borrow-pair.laju",
+      "sha256": "97478ef097143c7b2277928f2fdb7e6ac56622003bc37547bf30ed1d5892112c"
+    },
+    "reject-call-pair": {
+      "bytes": 73,
+      "path": "upstream/owned-pair/reject-call-pair.laju",
+      "sha256": "0712b074141e4b94825bf88d2618ce9ff1209a34387f2cb5b582b34cd9b1cf55"
+    },
+    "reject-double-index": {
+      "bytes": 76,
+      "path": "upstream/owned-pair/reject-double-index.laju",
+      "sha256": "ccc2caf8b8234d25cc151f5e1afb4a478ba7c572f217760e0ca0d7bbacb63eb3"
+    },
+    "reject-duplicate-name": {
+      "bytes": 97,
+      "path": "upstream/owned-pair/reject-duplicate-name.laju",
+      "sha256": "2585e432bcb7f7da3e3ab3c187ad5eefa7a35413a00b0676e4acd5613fed8a20"
+    },
+    "reject-duplicate-pair-name": {
+      "bytes": 94,
+      "path": "upstream/owned-pair/reject-duplicate-pair-name.laju",
+      "sha256": "38d1876870f1f3ffc2ff616848270017307814d86f79c9d39ef61f9b6fdceb5e"
+    },
+    "reject-earlier-helper-owner": {
+      "bytes": 172,
+      "path": "upstream/owned-pair/reject-earlier-helper-owner.laju",
+      "sha256": "073a51fc8af9b2ce9bbdaf06951100cb9577483e6ff2de145dd34234067466a2"
+    },
+    "reject-index-expression": {
+      "bytes": 77,
+      "path": "upstream/owned-pair/reject-index-expression.laju",
+      "sha256": "374d40d76838d4d345497328de14c6aeb5e31680dfa4d402e53163d8b12c5975"
+    },
+    "reject-index-negative": {
+      "bytes": 74,
+      "path": "upstream/owned-pair/reject-index-negative.laju",
+      "sha256": "9f0d1540e7d67f50c39da41cd8974a0b43812be3cfa2b445b16aa92b98be8d9f"
+    },
+    "reject-index-two": {
+      "bytes": 73,
+      "path": "upstream/owned-pair/reject-index-two.laju",
+      "sha256": "5c49d1648c98b386878a192700292e26ccd2277afffa6d24f55bee8dcccef5a8"
+    },
+    "reject-initializer-semicolon": {
+      "bytes": 72,
+      "path": "upstream/owned-pair/reject-initializer-semicolon.laju",
+      "sha256": "8e09828962d0dbea455c3c074cb151fde526154a2fd0ec1c2b3f0c2632cc38b4"
+    },
+    "reject-insufficient-cells": {
+      "bytes": 400,
+      "path": "upstream/owned-pair/reject-insufficient-cells.laju",
+      "sha256": "88932964f29a2c2946e830b5f507e7742dade19a052b7142a96d8180d3a8a8a8"
+    },
+    "reject-insufficient-cells-after-pair": {
+      "bytes": 406,
+      "path": "upstream/owned-pair/reject-insufficient-cells-after-pair.laju",
+      "sha256": "530ea9c3d1847a91fc336c1b66c9d6f17324d06d6f3cbca4afa43984b88307ec"
+    },
+    "reject-multiple-digit-index": {
+      "bytes": 74,
+      "path": "upstream/owned-pair/reject-multiple-digit-index.laju",
+      "sha256": "482ad36cc0a8c56f8a4116790bb27dc83dc2b5921cd201f8db70a0baeeebfed6"
+    },
+    "reject-mutable-pair": {
+      "bytes": 73,
+      "path": "upstream/owned-pair/reject-mutable-pair.laju",
+      "sha256": "5a0df2f1a562ade4bd8dab795ea9cd7b8b8620dceee203f66c22d307dc2f6ad7"
+    },
+    "reject-not-i32-value": {
+      "bytes": 75,
+      "path": "upstream/owned-pair/reject-not-i32-value.laju",
+      "sha256": "1007312db0c021aeeebf9453edc6445ab0f0320b93d60c577ff47a7760769dd2"
+    },
+    "reject-not-literal-index": {
+      "bytes": 107,
+      "path": "upstream/owned-pair/reject-not-literal-index.laju",
+      "sha256": "e47b655e5308c9405b89b99d02ac0a72c300fea93493961cbfedac214a8b35fb"
+    },
+    "reject-other-element-type": {
+      "bytes": 73,
+      "path": "upstream/owned-pair/reject-other-element-type.laju",
+      "sha256": "ac8d83bb8b6af41e398ab6d30f26418ae90a4b4932225a973fcf9f49b2c7fdd7"
+    },
+    "reject-other-extent": {
+      "bytes": 77,
+      "path": "upstream/owned-pair/reject-other-extent.laju",
+      "sha256": "6453f905e5fe31f40cac85f37eaf927fca8112db893d2faab364abb74c932351"
+    },
+    "reject-other-extent-width": {
+      "bytes": 74,
+      "path": "upstream/owned-pair/reject-other-extent-width.laju",
+      "sha256": "f2efffe529d1d2c070915d1c2ca3728dd9f0bae2f739a0bb5dfd16a9e7842b18"
+    },
+    "reject-pass-pair": {
+      "bytes": 124,
+      "path": "upstream/owned-pair/reject-pass-pair.laju",
+      "sha256": "de5c5c941d0b842e819bbab9ee070fe7e0b49477b6ebbc1dced0225cd908e65c"
+    },
+    "reject-scalar-owner": {
+      "bytes": 62,
+      "path": "upstream/owned-pair/reject-scalar-owner.laju",
+      "sha256": "62615b5f4994149667e865c8113cad6eec8a09bcedaef7e7fc6cfaf7056c889e"
+    },
+    "reject-stale-shadow": {
+      "bytes": 177,
+      "path": "upstream/owned-pair/reject-stale-shadow.laju",
+      "sha256": "0496c24ed3589dc2ad317eb69b64c3b9292513697b954f9cc6bad054d1ce8019"
+    },
+    "reject-too-few-elements": {
+      "bytes": 69,
+      "path": "upstream/owned-pair/reject-too-few-elements.laju",
+      "sha256": "1c7b796023a77695491593af0438bc45ac552df9f3fcd8ae24bb55d9b6da820f"
+    },
+    "reject-too-many-elements": {
+      "bytes": 77,
+      "path": "upstream/owned-pair/reject-too-many-elements.laju",
+      "sha256": "abbe95be78261f25cd2a06d0876e26c215de4b4d17fd6a5b4b9917f4338446de"
+    },
+    "reject-two-array-owners": {
+      "bytes": 110,
+      "path": "upstream/owned-pair/reject-two-array-owners.laju",
+      "sha256": "ee7f44c3a7e7f86345a3634a1ceae3840ae15b30545ba782ae3be9c0c507dcfd"
+    },
+    "reject-visible-too-soon-first": {
+      "bytes": 78,
+      "path": "upstream/owned-pair/reject-visible-too-soon-first.laju",
+      "sha256": "496779f24e91a176614bbdb9761136738a54b71e64a2330e1dae9e8da112887f"
+    },
+    "reject-visible-too-soon-second": {
+      "bytes": 78,
+      "path": "upstream/owned-pair/reject-visible-too-soon-second.laju",
+      "sha256": "e2bc4def58f210a32068c00e7c617c9238e8358f53ed199223d6098dfdc13c85"
+    },
+    "reject-write-element": {
+      "bytes": 91,
+      "path": "upstream/owned-pair/reject-write-element.laju",
+      "sha256": "5a4b0f8208df70ad51447fef6e95a6a4e32e28bfe92bb0a57f1d0ba6a456e55f"
+    },
+    "reject-write-owner": {
+      "bytes": 94,
+      "path": "upstream/owned-pair/reject-write-owner.laju",
+      "sha256": "d40d40f6043cfb420b58251ff387f22f5ca3e86e8f2c4e697134292add3f015b"
+    },
+    "return41": {
+      "bytes": 33,
+      "path": "upstream/return41.laju",
+      "sha256": "5b4c4bda255997ded9c24ba33da62900112595dc6b1534a4eafb69aa7716c50a"
+    }
+  },
+  "parity": [
+    [
+      "records-exit42",
+      "prior-exit42",
+      "pair-exit42"
+    ],
+    [
+      "records-return41",
+      "prior-return41",
+      "pair-return41"
+    ],
+    [
+      "records-leading-records",
+      "prior-leading-records",
+      "pair-leading-records"
+    ],
+    [
+      "records-control-scalars",
+      "prior-control-scalars",
+      "pair-control-scalars"
+    ],
+    [
+      "records-control-two-reads",
+      "prior-control-two-reads",
+      "pair-control-two-reads"
+    ],
+    [
+      "records-control-one-byte",
+      "prior-control-one-byte",
+      "pair-control-one-byte"
+    ],
+    [
+      "pair-accept-first",
+      "pair-accept-first-repeat"
+    ],
+    [
+      "pair-pair-one-byte",
+      "pair-pair-one-byte-repeat"
+    ]
+  ],
+  "run": {
+    "pair-accept-first": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-helper-scope": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-last-cells": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-neighbors-and-record": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-overwritten-shadow": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-second": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-accept-signed-width": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "pair-pair-one-byte": [
+      [
+        "a",
+        "41",
+        85
+      ],
+      [
+        "b",
+        "42",
+        88
+      ],
+      [
+        "z",
+        "5a",
+        160
+      ],
+      [
+        "eof",
+        "",
+        101
+      ]
+    ],
+    "records-control-one-byte": [
+      [
+        "a",
+        "41",
+        85
+      ],
+      [
+        "b",
+        "42",
+        88
+      ],
+      [
+        "z",
+        "5a",
+        160
+      ],
+      [
+        "eof",
+        "",
+        101
+      ]
+    ],
+    "records-control-scalars": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "records-exit42": [
+      [
+        "literal",
+        "",
+        42
+      ]
+    ],
+    "records-leading-records": [
+      [
+        "fixed",
+        "",
+        42
+      ]
+    ],
+    "records-return41": [
+      [
+        "literal",
+        "",
+        41
+      ]
+    ]
+  },
+  "schema": "owned-i32-pair-ci-v1",
+  "workers": {
+    "pair": {
+      "bytes": 61944,
+      "path": "upstream/stage0-owned-pair-opt-in.laju",
+      "sha256": "277e90056009cf7102dc84c74fde2a8c4a11ed53c990553d91a218d67934e338"
+    },
+    "prior": {
+      "bytes": 61945,
+      "path": "upstream/stage0-owned-pair-prior.laju",
+      "sha256": "e1cb46c53b2196b062e4d7936d664a600c5aa9080b91ccb50824653b3fb0a028"
+    },
+    "records": {
+      "bytes": 57335,
+      "path": "upstream/stage0-records.laju",
+      "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532"
+    }
+  }
+}

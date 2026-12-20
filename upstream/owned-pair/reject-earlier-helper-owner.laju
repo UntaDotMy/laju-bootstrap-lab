@@ -1,0 +1,8 @@
+fn helper(value: i32) i32 {
+    let pair: [i32; 2] = [value, value + 1];
+    return pair[1];
+}
+fn main() i32 {
+    let peer: i32 = helper(41);
+    return peer + pair[0];
+}

@@ -1,0 +1,6 @@
+fn main() i32 {
+    let input: i32 = std::read_stdin_byte();
+    let low: i32 = input - 60;
+    let high: i32 = input + 10;
+    return 2 * low + high;
+}

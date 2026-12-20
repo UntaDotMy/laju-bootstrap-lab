@@ -1,0 +1,5 @@
+fn consume(value: i32) i32 { return value; }
+fn main() i32 {
+    let pair: [i32; 2] = [41, 42];
+    return consume(pair);
+}

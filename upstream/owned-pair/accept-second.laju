@@ -1,0 +1,9 @@
+fn add35(n: i32) i32 { return n + 35; }
+fn main() i32 {
+    let base: i32 = 7;
+    let pair: [i32; 2] = [base + 4, add35(base)];
+    return pair[
+        // element one
+        1
+    ];
+}

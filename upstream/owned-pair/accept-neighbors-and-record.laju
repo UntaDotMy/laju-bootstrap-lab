@@ -1,0 +1,8 @@
+struct Clip { item: usize, selected: bool, }
+fn main() i32 {
+    var before: i32 = 7;
+    let pair: [i32; 2] = [before, before * 6];
+    let after: i32 = 1;
+    before = after + pair[0];
+    return if pair[0] < pair[1] { pair[1] + before - 8 } else { 0 };
+}

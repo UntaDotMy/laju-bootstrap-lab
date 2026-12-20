@@ -1,0 +1,7 @@
+fn twice(n: i32) i32 { return n * 2; }
+fn main() i32 {
+    var total: i32 = 0;
+    let step: i32 = twice(7);
+    while total < 42 { total = total + step; }
+    return total;
+}

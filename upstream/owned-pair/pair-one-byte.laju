@@ -1,0 +1,5 @@
+fn main() i32 {
+    let input: i32 = std::read_stdin_byte();
+    let pair: [i32; 2] = [input - 60, input + 10];
+    return 2 * pair[0] + pair[1];
+}
