@@ -1,0 +1,2 @@
+fn probe(bytes: &[u8], index: usize) u8 { return bytes[index]; }
+fn main() i32 { return probe("Z", 0) as i32; }

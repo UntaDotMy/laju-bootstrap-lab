@@ -1,0 +1,440 @@
+{
+  "packed-old-valid-existing": {
+    "bytes": 415,
+    "file": "upstream/shared-records/direct.laju",
+    "prior": true,
+    "sha256": "86b6d02e03640a228f911e2bf065c5a369f2a0486b9d4e0e94af3d2a41b84635",
+    "status": 73,
+    "worker": "packed"
+  },
+  "packed-refuse-decoded-payload": {
+    "bytes": 134,
+    "file": "upstream/checked-slice/decoded-payload.laju",
+    "prior": false,
+    "sha256": "6c989d12ed84891d452eeae2f0b44ca7ca4bde0d3a1727dbbb1e0c18aa6912a6",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-refuse-empty-payload": {
+    "bytes": 130,
+    "file": "upstream/checked-slice/empty-payload.laju",
+    "prior": false,
+    "sha256": "ac335c624aebaccbe07d511ff07f7962c38454c1264d7e86837efc92b9e4905f",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-refuse-mixed-with-owned-record": {
+    "bytes": 333,
+    "file": "upstream/checked-slice/mixed-with-owned-record.laju",
+    "prior": false,
+    "sha256": "1ede40dcaf549cb8b27b8924e9cbd518fb273a00783f1704acabdb498344c839",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-refuse-runtime-index": {
+    "bytes": 134,
+    "file": "upstream/checked-slice/runtime-index.laju",
+    "prior": false,
+    "sha256": "c32cbfec517dd1d2cd11dfddbe1b1b0e64baf2d00d1ea11fa926ffe8ac3b3184",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-refused-forward-existing": {
+    "bytes": 242,
+    "file": "upstream/shared-records/forward-reference.laju",
+    "prior": true,
+    "sha256": "8b85276be2f221d623d33c5553549c590d0b324adc5ebef868a6f72e9c0f35d8",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-refused-nominal-existing": {
+    "bytes": 226,
+    "file": "upstream/shared-records/wrong-nominal.laju",
+    "prior": true,
+    "sha256": "2f5c81c13d2d70a1c6924403287b885d8ef428b41e104c379cdd193396ae06a3",
+    "status": 65,
+    "worker": "packed"
+  },
+  "packed-same-authentic-build": {
+    "bytes": 1287,
+    "file": "upstream/shared-records/build-known-value.laju",
+    "previous_capture": "shared-build",
+    "prior": false,
+    "sha256": "b58012285cfafea50e06ca72ea3d2e362a797605e6f4ca79762bf81e51e9ecec",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-buffered": {
+    "bytes": 329,
+    "file": "upstream/checked-slice/buffered-emitter-parity.laju",
+    "previous_capture": "shared-buffered-reference",
+    "prior": false,
+    "sha256": "fb35023a61ef4dc1cd1af4eaab11f29e1247e77971185bed642ce15107bb6529",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-direct": {
+    "bytes": 415,
+    "file": "upstream/shared-records/direct.laju",
+    "previous_capture": "shared-direct",
+    "prior": false,
+    "sha256": "86b6d02e03640a228f911e2bf065c5a369f2a0486b9d4e0e94af3d2a41b84635",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-exit42": {
+    "bytes": 33,
+    "file": "upstream/exit42.laju",
+    "previous_capture": "shared-preserve-exit42",
+    "prior": false,
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-old-owned": {
+    "bytes": 1228,
+    "file": "upstream/owned-records/build-known-value.laju",
+    "previous_capture": "shared-preserve-build-owned",
+    "prior": false,
+    "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-reordered": {
+    "bytes": 415,
+    "file": "upstream/shared-records/reordered.laju",
+    "previous_capture": "shared-reordered",
+    "prior": false,
+    "sha256": "b8fad0ae588f83c5ea7c1d5cc118f53acbc3a2e3f6ca9e7ca925be700ba81981",
+    "status": 0,
+    "worker": "packed"
+  },
+  "packed-same-scalar": {
+    "bytes": 473,
+    "file": "upstream/leading-records/scalar-control.laju",
+    "previous_capture": "shared-preserve-scalar-control",
+    "prior": false,
+    "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd",
+    "status": 0,
+    "worker": "packed"
+  },
+  "shared-buffered-reference": {
+    "bytes": 329,
+    "file": "upstream/checked-slice/buffered-emitter-parity.laju",
+    "prior": false,
+    "sha256": "fb35023a61ef4dc1cd1af4eaab11f29e1247e77971185bed642ce15107bb6529",
+    "status": 0,
+    "worker": "shared"
+  },
+  "slice-authentic-peek-still-refused": {
+    "bytes": 762,
+    "file": "upstream/checked-slice/authentic-peek-still-refused.laju",
+    "prior": false,
+    "sha256": "e544dd4b095c830e645e478761d52e360514a84fecc303bae7df7effe07c9224",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-decoded-payload": {
+    "bytes": 134,
+    "file": "upstream/checked-slice/decoded-payload.laju",
+    "prior": false,
+    "sha256": "6c989d12ed84891d452eeae2f0b44ca7ca4bde0d3a1727dbbb1e0c18aa6912a6",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-empty-payload": {
+    "bytes": 130,
+    "file": "upstream/checked-slice/empty-payload.laju",
+    "prior": false,
+    "sha256": "ac335c624aebaccbe07d511ff07f7962c38454c1264d7e86837efc92b9e4905f",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-escape-slice": {
+    "bytes": 103,
+    "file": "upstream/checked-slice/escape-slice.laju",
+    "prior": false,
+    "sha256": "1986552e567648fe63ea35ca58ce1a3e114cef792a68c4c104331b4b2da816e4",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-extra-argument": {
+    "bytes": 113,
+    "file": "upstream/checked-slice/extra-argument.laju",
+    "prior": false,
+    "sha256": "bb240e31ec103e87f1175ef3f5f5cc7189b2090a2053fdbbc64ed516ba6d8e23",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-declaration": {
+    "bytes": 57335,
+    "file": "upstream/stage0-records.laju",
+    "prior": false,
+    "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-existing": {
+    "bytes": 65498,
+    "file": "upstream/stage0-checked-slice.laju",
+    "prior": true,
+    "sha256": "081b93558b665936d514589bbc85ba70658ddf2a3f48df7719b27460179c8a7a",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-original": {
+    "bytes": 50622,
+    "file": "upstream/stage0.laju",
+    "prior": false,
+    "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-owned": {
+    "bytes": 64149,
+    "file": "upstream/stage0-owned-records.laju",
+    "prior": false,
+    "sha256": "2872face2b9ca5694304418f5bc99675bb9d97b7d2694988d749c283ca664d62",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-packed": {
+    "bytes": 63260,
+    "file": "upstream/stage0-packed-emitters.laju",
+    "prior": false,
+    "sha256": "1d0728d027e0fa66c7c55c5c358d2cb1b6ca79c2031be9b95e27be12a34f69ce",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-shared": {
+    "bytes": 65019,
+    "file": "upstream/stage0-shared-records.laju",
+    "prior": false,
+    "sha256": "2078c91956fbb0cb74b38415bb6834847f8efb53c7f09d58ebd796575eeba06d",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-full-slice": {
+    "bytes": 65498,
+    "file": "upstream/stage0-checked-slice.laju",
+    "prior": false,
+    "sha256": "081b93558b665936d514589bbc85ba70658ddf2a3f48df7719b27460179c8a7a",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-missing-explicit-widening": {
+    "bytes": 103,
+    "file": "upstream/checked-slice/missing-explicit-widening.laju",
+    "prior": false,
+    "sha256": "68d020e9934658df6775eef14410a08c43b6aa73f63f2b964838188449eddef3",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-missing-index-formal": {
+    "bytes": 91,
+    "file": "upstream/checked-slice/missing-index-formal.laju",
+    "prior": false,
+    "sha256": "6060a7ad322e8a51b33cec9a20b4ffa5c510d856cd2c8bcd9913ee292a167430",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-mixed-with-owned-record": {
+    "bytes": 333,
+    "file": "upstream/checked-slice/mixed-with-owned-record.laju",
+    "prior": false,
+    "sha256": "1ede40dcaf549cb8b27b8924e9cbd518fb273a00783f1704acabdb498344c839",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-mutable-slice": {
+    "bytes": 114,
+    "file": "upstream/checked-slice/mutable-slice.laju",
+    "prior": false,
+    "sha256": "69103a24196ff510e482910cf054ad79b4c10bda82656a15c7e3f155d65277c7",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-not-literal-owner": {
+    "bytes": 109,
+    "file": "upstream/checked-slice/not-literal-owner.laju",
+    "prior": false,
+    "sha256": "f3396d179e976675ba2f1d118826d320171b9aba2995d6923cac93dcec02e7d1",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-nul-existing": {
+    "bytes": 113,
+    "file": "upstream/checked-slice/unsupported-nul-escape.laju",
+    "prior": true,
+    "sha256": "b25d58c12a6452404d2c7425b7da4409a5070f4d04555f2cb9254e21824c3058",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-old-valid-existing": {
+    "bytes": 415,
+    "file": "upstream/shared-records/direct.laju",
+    "prior": true,
+    "sha256": "86b6d02e03640a228f911e2bf065c5a369f2a0486b9d4e0e94af3d2a41b84635",
+    "status": 73,
+    "worker": "slice"
+  },
+  "slice-refused-forward-existing": {
+    "bytes": 242,
+    "file": "upstream/shared-records/forward-reference.laju",
+    "prior": true,
+    "sha256": "8b85276be2f221d623d33c5553549c590d0b324adc5ebef868a6f72e9c0f35d8",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-refused-nominal-existing": {
+    "bytes": 226,
+    "file": "upstream/shared-records/wrong-nominal.laju",
+    "prior": true,
+    "sha256": "2f5c81c13d2d70a1c6924403287b885d8ef428b41e104c379cdd193396ae06a3",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-runtime-index": {
+    "bytes": 134,
+    "file": "upstream/checked-slice/runtime-index.laju",
+    "prior": false,
+    "sha256": "c32cbfec517dd1d2cd11dfddbe1b1b0e64baf2d00d1ea11fa926ffe8ac3b3184",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-authentic-build": {
+    "bytes": 1287,
+    "file": "upstream/shared-records/build-known-value.laju",
+    "previous_capture": "shared-build",
+    "prior": false,
+    "sha256": "b58012285cfafea50e06ca72ea3d2e362a797605e6f4ca79762bf81e51e9ecec",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-buffered": {
+    "bytes": 329,
+    "file": "upstream/checked-slice/buffered-emitter-parity.laju",
+    "previous_capture": "shared-buffered-reference",
+    "prior": false,
+    "sha256": "fb35023a61ef4dc1cd1af4eaab11f29e1247e77971185bed642ce15107bb6529",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-direct": {
+    "bytes": 415,
+    "file": "upstream/shared-records/direct.laju",
+    "previous_capture": "shared-direct",
+    "prior": false,
+    "sha256": "86b6d02e03640a228f911e2bf065c5a369f2a0486b9d4e0e94af3d2a41b84635",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-exit42": {
+    "bytes": 33,
+    "file": "upstream/exit42.laju",
+    "previous_capture": "shared-preserve-exit42",
+    "prior": false,
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-old-owned": {
+    "bytes": 1228,
+    "file": "upstream/owned-records/build-known-value.laju",
+    "previous_capture": "shared-preserve-build-owned",
+    "prior": false,
+    "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-reordered": {
+    "bytes": 415,
+    "file": "upstream/shared-records/reordered.laju",
+    "previous_capture": "shared-reordered",
+    "prior": false,
+    "sha256": "b8fad0ae588f83c5ea7c1d5cc118f53acbc3a2e3f6ca9e7ca925be700ba81981",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-same-scalar": {
+    "bytes": 473,
+    "file": "upstream/leading-records/scalar-control.laju",
+    "previous_capture": "shared-preserve-scalar-control",
+    "prior": false,
+    "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd",
+    "status": 0,
+    "worker": "slice"
+  },
+  "slice-unsupported-nul-escape": {
+    "bytes": 113,
+    "file": "upstream/checked-slice/unsupported-nul-escape.laju",
+    "prior": false,
+    "sha256": "b25d58c12a6452404d2c7425b7da4409a5070f4d04555f2cb9254e21824c3058",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-valid-existing": {
+    "bytes": 134,
+    "file": "upstream/checked-slice/runtime-index.laju",
+    "prior": true,
+    "sha256": "c32cbfec517dd1d2cd11dfddbe1b1b0e64baf2d00d1ea11fa926ffe8ac3b3184",
+    "status": 73,
+    "worker": "slice"
+  },
+  "slice-write-through-slice": {
+    "bytes": 128,
+    "file": "upstream/checked-slice/write-through-slice.laju",
+    "prior": false,
+    "sha256": "c5d6d3dba1e0a0c54b3678c15ab07d33e47f1f8fbfa5f9e5f4dfa7f0de9d23f4",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-cast": {
+    "bytes": 109,
+    "file": "upstream/checked-slice/wrong-cast.laju",
+    "prior": false,
+    "sha256": "c2a5a18e7e5a5b3552671f5f025a891455d7fbfea1ea0e07e6946b27fb1989a8",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-element-type": {
+    "bytes": 111,
+    "file": "upstream/checked-slice/wrong-element-type.laju",
+    "prior": false,
+    "sha256": "a926dc86d96b49d28390ea3c8b07bafe0093289fcbbb6d9d633031f50c54a12b",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-index-identifier": {
+    "bytes": 110,
+    "file": "upstream/checked-slice/wrong-index-identifier.laju",
+    "prior": false,
+    "sha256": "6c7e11e899d13a2dd45ca53985cecd17e566a0053cef9e1e7213a7f328910d9f",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-index-type": {
+    "bytes": 112,
+    "file": "upstream/checked-slice/wrong-index-type.laju",
+    "prior": false,
+    "sha256": "47584161857478a68abfcc21f2be2d0e165019572598e99e0affe4176988a6d4",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-owner-identifier": {
+    "bytes": 110,
+    "file": "upstream/checked-slice/wrong-owner-identifier.laju",
+    "prior": false,
+    "sha256": "0660e00addec6b8dad2b5f299e4647819a22a1a99f2fb5626d80465805899213",
+    "status": 65,
+    "worker": "slice"
+  },
+  "slice-wrong-return-type": {
+    "bytes": 111,
+    "file": "upstream/checked-slice/wrong-return-type.laju",
+    "prior": false,
+    "sha256": "9b27b77132b5c28a1afe10b74b1cea195347f21019d72df64edd5c45f92a0ad9",
+    "status": 65,
+    "worker": "slice"
+  }
+}

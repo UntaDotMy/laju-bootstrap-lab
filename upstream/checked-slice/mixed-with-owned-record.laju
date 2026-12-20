@@ -1,0 +1,9 @@
+struct Choice { key: i32, padding: u8 }
+fn choose(state: &Choice) i32 { return state.key; }
+fn probe(bytes: &[u8], index: i32) u8 { return bytes[index]; }
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte() - 48;
+    let choice: Choice = Choice { padding: 7, key: key };
+    return 0 + probe("LMN", choose(&choice)) as i32;
+}

@@ -1,0 +1,8 @@
+// Compile and compare bytes only. This is not a new runtime fixture.
+fn main() i32 {
+    let value: i32 = std::read_stdin_byte_buffered();
+    let literal: i32 = std::write_stdout("ok");
+    let queued: i32 = std::write_stdout_byte_buffered(value);
+    let sent: i32 = std::flush_stdout();
+    return literal + queued + sent;
+}
