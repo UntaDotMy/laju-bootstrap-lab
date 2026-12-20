@@ -1,0 +1,3 @@
+# Reading checked-slice CI evidence
+
+Reviewed source and workflow are staged at `f10070706bdebb15c2d71a7b7e8f3be7d1f3ed8e`. This follow-up adds documentation only. A passing run must replay the prior shared-record case set and separately build the compacted emitter and the checked-literal-slice candidate. The terminal receipt must include 53 fresh compiler cases, verified no-clobber and unchanged legacy outputs, independent machine-code and inline-data inspection, and 21 native executions of four approved outputs. Scope is one hosted Linux worker and bounded literal inputs. Self-hosting, general slices, a release and benchmark results are separate.
