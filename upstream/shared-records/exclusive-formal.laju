@@ -1,0 +1,6 @@
+struct Pair { value: i32, other: i32 }
+fn project(item: &mut Pair) i32 { return item.value; }
+fn main() i32 {
+    let pair: Pair = Pair { value: 42, other: 17 };
+    return project(&pair);
+}

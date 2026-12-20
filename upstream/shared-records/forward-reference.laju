@@ -1,0 +1,7 @@
+struct Pair { value: i32, other: i32 }
+fn project(item: &Pair) i32 { return item.value; }
+fn forward(item: &Pair) i32 { return project(&item); }
+fn main() i32 {
+    let pair: Pair = Pair { value: 42, other: 17 };
+    return forward(&pair);
+}

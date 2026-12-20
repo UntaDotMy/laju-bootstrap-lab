@@ -1,0 +1,9 @@
+struct Pair { value: i32, other: i32 }
+fn invoke(value: i32) i32 {
+    let pair: Pair = Pair { value: value, other: 17 };
+    return project(&pair);
+}
+fn project(item: &Pair) i32 { return item.value; }
+fn main() i32 {
+    return invoke(42);
+}

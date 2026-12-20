@@ -1,0 +1,19 @@
+struct Pair {
+    value: i32,
+    marker: u8,
+    serial: usize,
+    other: i32,
+}
+
+fn bump(value: i32) i32 { return value + 1; }
+
+fn project(item: &Pair) i32 {
+    let saved: i32 = item.value;
+    return bump(saved) + item.value - saved;
+}
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte();
+    let pair: Pair = Pair { other: key - 3, value: key, serial: 99, marker: 7 };
+    return 0 + project(&pair);
+}
