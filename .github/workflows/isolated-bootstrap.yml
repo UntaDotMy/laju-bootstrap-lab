@@ -1,0 +1,35 @@
+name: Isolated Stage 0 prototype
+
+on:
+  create:
+  workflow_dispatch:
+    inputs:
+      compiler:
+        description: "Locally installed distribution host compiler, tested as a separate run"
+        type: choice
+        options: [gcc, clang]
+        default: gcc
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  one-worker:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-ci-v1' && (github.event_name == 'workflow_dispatch' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed lab commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Build and independently verify, in separate offline phases
+        shell: bash
+        env:
+          LAJU_LAB_COMPILER: ${{ inputs.compiler || 'gcc' }}
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B ci/supervise.py --compiler "$LAJU_LAB_COMPILER"
