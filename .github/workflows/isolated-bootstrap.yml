@@ -31,7 +31,7 @@ jobs:
       - name: Build and independently verify, in separate offline phases
         shell: bash
         env:
-          LAJU_LAB_COMPILER: ${{ inputs.compiler || 'gcc' }}
+          LAJU_LAB_COMPILER: ${{ inputs.compiler || 'clang' }}
         run: |
           set -euo pipefail
           /usr/bin/python3 -I -S -B ci/supervise.py --compiler "$LAJU_LAB_COMPILER"
