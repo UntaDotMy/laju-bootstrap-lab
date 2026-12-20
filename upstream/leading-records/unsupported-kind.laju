@@ -1,0 +1,6 @@
+struct Row {
+    cursor: usize,
+    payload: Vec,
+}
+
+fn main() i32 { return 42; }

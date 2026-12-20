@@ -1,0 +1,9 @@
+// Expected on this candidate: two checked layouts, then ordinary ELF exit 42.
+fn read(seed: i32) i32 {
+    let value: i32 = seed + 1;
+    return value;
+}
+
+fn main() i32 {
+    return read(41);
+}

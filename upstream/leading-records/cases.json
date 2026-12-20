@@ -1,0 +1,250 @@
+{
+  "new-build-comparison-scalar": {
+    "worker": "new",
+    "file": "upstream/leading-records/build-comparison-scalar.laju",
+    "sha256": "dfbecefdbe179ae4280b32f3e67e2aad6af410ab0c01031165402b5fd206f7cb",
+    "bytes": 1009,
+    "status": 0,
+    "prior": false
+  },
+  "new-build-scalar": {
+    "worker": "new",
+    "file": "upstream/leading-records/build-scalar.laju",
+    "sha256": "d45492a974bba97a8e16fea730260ba729e185b829239593fb3cf285e7c1e5b8",
+    "bytes": 935,
+    "status": 0,
+    "prior": false
+  },
+  "new-candidate-full": {
+    "worker": "new",
+    "file": "upstream/stage0-records.laju",
+    "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532",
+    "bytes": 57335,
+    "status": 65,
+    "prior": false
+  },
+  "new-candidate-full-existing": {
+    "worker": "new",
+    "file": "upstream/stage0-records.laju",
+    "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532",
+    "bytes": 57335,
+    "status": 65,
+    "prior": true
+  },
+  "new-canonical-original": {
+    "worker": "new",
+    "file": "upstream/stage0.laju",
+    "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd",
+    "bytes": 50622,
+    "status": 65,
+    "prior": false
+  },
+  "new-canonical-original-existing": {
+    "worker": "new",
+    "file": "upstream/stage0.laju",
+    "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd",
+    "bytes": 50622,
+    "status": 65,
+    "prior": true
+  },
+  "new-duplicate-field": {
+    "worker": "new",
+    "file": "upstream/leading-records/duplicate-field.laju",
+    "sha256": "89cd6f4e2a0dcf9a332ac3f4b03c7dbda9e0b8a1333fc5a0f8a1ce005f1245b3",
+    "bytes": 81,
+    "status": 65,
+    "prior": false
+  },
+  "new-duplicate-record": {
+    "worker": "new",
+    "file": "upstream/leading-records/duplicate-record.laju",
+    "sha256": "ac2e19b2a784d2c320bc50bcabe23c5f4de793c7a230662b0a11966a2f09a409",
+    "bytes": 86,
+    "status": 65,
+    "prior": false
+  },
+  "new-exit42": {
+    "worker": "new",
+    "file": "upstream/exit42.laju",
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "bytes": 33,
+    "status": 0,
+    "prior": false
+  },
+  "new-header-pair-helper": {
+    "worker": "new",
+    "file": "upstream/leading-records/header-pair-helper.laju",
+    "sha256": "5e0ad803dba94b98975c5a524a7a3b2faa48fbd346361be06a8f30cab48f2853",
+    "bytes": 360,
+    "status": 0,
+    "prior": false
+  },
+  "new-helper-control": {
+    "worker": "new",
+    "file": "upstream/leading-records/helper-control.laju",
+    "sha256": "04c6848cbb257c210fb2fade85bfd66ab995d6cfadcb2cfa20a7655d274d19d0",
+    "bytes": 195,
+    "status": 0,
+    "prior": false
+  },
+  "new-late-record": {
+    "worker": "new",
+    "file": "upstream/leading-records/late-record.laju",
+    "sha256": "7c37e74162ca451928d7bbdeb181e9087c825f1b5e99681fc83aeb0e1db52d79",
+    "bytes": 95,
+    "status": 65,
+    "prior": false
+  },
+  "new-malformed-existing": {
+    "worker": "new",
+    "file": "upstream/missing-semicolon.laju",
+    "sha256": "9e67f025476478ad8ed7054ed7e0ac9e480ec0ac99d81df7f30c9c40fd4b3d2f",
+    "bytes": 62,
+    "status": 65,
+    "prior": true
+  },
+  "new-public-record": {
+    "worker": "new",
+    "file": "upstream/leading-records/public-record.laju",
+    "sha256": "13501db08cb7c18cc47220ff233cf5a81241f6d6f89ef3ce0300aeca79214af5",
+    "bytes": 63,
+    "status": 65,
+    "prior": false
+  },
+  "new-qualified-kind": {
+    "worker": "new",
+    "file": "upstream/leading-records/qualified-kind.laju",
+    "sha256": "4d15450d4edbf6dc66a7a23d25e9353cb029fd8ca91ef8238d0e2aa9227d0366",
+    "bytes": 66,
+    "status": 65,
+    "prior": false
+  },
+  "new-record-body": {
+    "worker": "new",
+    "file": "upstream/leading-records/record-body.laju",
+    "sha256": "db85e9fa3899340187611debca69fea24c38fc73753d2db002f9aad40286b99c",
+    "bytes": 194,
+    "status": 65,
+    "prior": false
+  },
+  "new-record-function-collision": {
+    "worker": "new",
+    "file": "upstream/leading-records/record-function-collision.laju",
+    "sha256": "dfa79615d85e2df0c6d49923de7e158fb6d5c4ad56af9938c6e711e036dc2650",
+    "bytes": 90,
+    "status": 65,
+    "prior": false
+  },
+  "new-record-valid-existing": {
+    "worker": "new",
+    "file": "upstream/leading-records/build-comparison-scalar.laju",
+    "sha256": "dfbecefdbe179ae4280b32f3e67e2aad6af410ab0c01031165402b5fd206f7cb",
+    "bytes": 1009,
+    "status": 73,
+    "prior": true
+  },
+  "new-return41": {
+    "worker": "new",
+    "file": "upstream/return41.laju",
+    "sha256": "5b4c4bda255997ded9c24ba33da62900112595dc6b1534a4eafb69aa7716c50a",
+    "bytes": 33,
+    "status": 0,
+    "prior": false
+  },
+  "new-scalar-control": {
+    "worker": "new",
+    "file": "upstream/leading-records/scalar-control.laju",
+    "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd",
+    "bytes": 473,
+    "status": 0,
+    "prior": false
+  },
+  "new-unsupported-kind": {
+    "worker": "new",
+    "file": "upstream/leading-records/unsupported-kind.laju",
+    "sha256": "e394e1c9692f65ff705400c26797f5c35d9181849bcc25cd1678982345fb37a5",
+    "bytes": 82,
+    "status": 65,
+    "prior": false
+  },
+  "new-valid-existing": {
+    "worker": "new",
+    "file": "upstream/exit42.laju",
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "bytes": 33,
+    "status": 73,
+    "prior": true
+  },
+  "old-build-comparison-scalar": {
+    "worker": "old",
+    "file": "upstream/leading-records/build-comparison-scalar.laju",
+    "sha256": "dfbecefdbe179ae4280b32f3e67e2aad6af410ab0c01031165402b5fd206f7cb",
+    "bytes": 1009,
+    "status": 65,
+    "prior": false
+  },
+  "old-build-scalar": {
+    "worker": "old",
+    "file": "upstream/leading-records/build-scalar.laju",
+    "sha256": "d45492a974bba97a8e16fea730260ba729e185b829239593fb3cf285e7c1e5b8",
+    "bytes": 935,
+    "status": 65,
+    "prior": false
+  },
+  "old-candidate-full": {
+    "worker": "old",
+    "file": "upstream/stage0-records.laju",
+    "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532",
+    "bytes": 57335,
+    "status": 65,
+    "prior": false
+  },
+  "old-canonical-original": {
+    "worker": "old",
+    "file": "upstream/stage0.laju",
+    "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd",
+    "bytes": 50622,
+    "status": 65,
+    "prior": false
+  },
+  "old-exit42": {
+    "worker": "old",
+    "file": "upstream/exit42.laju",
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "bytes": 33,
+    "status": 0,
+    "prior": false
+  },
+  "old-header-pair-helper": {
+    "worker": "old",
+    "file": "upstream/leading-records/header-pair-helper.laju",
+    "sha256": "5e0ad803dba94b98975c5a524a7a3b2faa48fbd346361be06a8f30cab48f2853",
+    "bytes": 360,
+    "status": 65,
+    "prior": false
+  },
+  "old-helper-control": {
+    "worker": "old",
+    "file": "upstream/leading-records/helper-control.laju",
+    "sha256": "04c6848cbb257c210fb2fade85bfd66ab995d6cfadcb2cfa20a7655d274d19d0",
+    "bytes": 195,
+    "status": 0,
+    "prior": false
+  },
+  "old-return41": {
+    "worker": "old",
+    "file": "upstream/return41.laju",
+    "sha256": "5b4c4bda255997ded9c24ba33da62900112595dc6b1534a4eafb69aa7716c50a",
+    "bytes": 33,
+    "status": 0,
+    "prior": false
+  },
+  "old-scalar-control": {
+    "worker": "old",
+    "file": "upstream/leading-records/scalar-control.laju",
+    "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd",
+    "bytes": 473,
+    "status": 0,
+    "prior": false
+  }
+}

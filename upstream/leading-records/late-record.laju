@@ -1,0 +1,5 @@
+fn prior() i32 { return 42; }
+
+struct Row { cursor: usize }
+
+fn main() i32 { return prior(); }

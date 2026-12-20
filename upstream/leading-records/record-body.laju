@@ -1,0 +1,7 @@
+// A declaration pass must not turn unsupported body semantics into success.
+struct Row { cursor: usize }
+
+fn main() i32 {
+    var row: Row = Row { cursor: 42 };
+    return row.cursor as i32;
+}

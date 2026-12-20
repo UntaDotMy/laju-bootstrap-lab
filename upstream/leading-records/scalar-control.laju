@@ -1,0 +1,16 @@
+// Standalone bootstrap experiment. No dependency on src/ or host I/O.
+// It does not yet compile this source file or qualify as Seed A/Stage0.
+fn advance(cursor: i32, limit: i32) i32 {
+    var at: i32 = cursor;
+    while at < limit {
+        at = at + 2;
+    }
+    return at;
+}
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte();
+    let at: i32 = advance(key, 67);
+    let sent: i32 = std::write_stdout_byte(at);
+    return if sent == 0 { at + 7 } else { 95 };
+}

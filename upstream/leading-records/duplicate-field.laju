@@ -1,0 +1,6 @@
+struct Row {
+    cursor: usize,
+    cursor: u32,
+}
+
+fn main() i32 { return 42; }

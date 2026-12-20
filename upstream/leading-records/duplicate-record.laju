@@ -1,0 +1,4 @@
+struct Row { cursor: usize }
+struct Row { ready: bool }
+
+fn main() i32 { return 42; }
