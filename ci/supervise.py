@@ -398,7 +398,7 @@ def main():
     need(os.environ.get("GITHUB_ACTIONS")=="true" and os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted" and
          os.environ.get("GITHUB_REPOSITORY")==LAB and
          os.environ.get("GITHUB_REF")=="refs/heads/experiment/stage0-ci-v1" and
-         os.environ.get("GITHUB_EVENT_NAME") in ("create","workflow_dispatch"),
+         os.environ.get("GITHUB_EVENT_NAME") in ("create","push","workflow_dispatch"),
          "only the reviewed experiment branch on GitHub's hosted lab runner")
     need(os.uname().sysname=="Linux" and os.uname().machine=="x86_64","Linux x86-64 only")
     release=Path("/etc/os-release").read_text()
