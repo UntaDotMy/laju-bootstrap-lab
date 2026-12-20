@@ -1,0 +1,223 @@
+{
+  "control-build": {
+    "bytes": 1228,
+    "file": "upstream/owned-records/build-known-value.laju",
+    "prior": false,
+    "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f",
+    "status": 65,
+    "worker": "c9"
+  },
+  "control-build-existing": {
+    "bytes": 1228,
+    "file": "upstream/owned-records/build-known-value.laju",
+    "prior": true,
+    "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f",
+    "status": 65,
+    "worker": "c9"
+  },
+  "control-nested": {
+    "bytes": 776,
+    "file": "upstream/owned-records/nested-owned.laju",
+    "prior": false,
+    "sha256": "ecf6936471f4981efc18cf2e24aedb0220b7e4681dc02b15eb6db11dbd756637",
+    "status": 65,
+    "worker": "c9"
+  },
+  "owned-borrow-only": {
+    "bytes": 142,
+    "file": "upstream/owned-records/borrow-only.laju",
+    "prior": false,
+    "sha256": "f1b32fff33df9bcb80ed5b03a5b9a1ecae15bf7d157897d3fb4c3fdb409800d4",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-build": {
+    "bytes": 1228,
+    "file": "upstream/owned-records/build-known-value.laju",
+    "prior": false,
+    "sha256": "92bb5e3381afcb58fdbc537a9d075ec953232f9596ab3bf9f9f1afbf6da8883f",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-c9-full": {
+    "bytes": 57335,
+    "file": "upstream/stage0-records.laju",
+    "prior": false,
+    "sha256": "06c8f962eeb008e12fa37d44c88dd617f4840b9e422feceb85a87914a884a532",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-duplicate-initializer": {
+    "bytes": 104,
+    "file": "upstream/owned-records/duplicate-initializer.laju",
+    "prior": false,
+    "sha256": "b5c6f8e6c3731195503d5978377d3b0b3ab025b23f7dbba4a25f0400d36b2397",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-missing-field": {
+    "bytes": 98,
+    "file": "upstream/owned-records/missing-field.laju",
+    "prior": false,
+    "sha256": "b88603bdc2ed4fe51bc81bd0d5831810f50b3cdd83e6c197a0a8e2a4ed3aba4b",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-mutable-refusal": {
+    "bytes": 194,
+    "file": "upstream/leading-records/record-body.laju",
+    "prior": false,
+    "sha256": "db85e9fa3899340187611debca69fea24c38fc73753d2db002f9aad40286b99c",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-nested": {
+    "bytes": 776,
+    "file": "upstream/owned-records/nested-owned.laju",
+    "prior": false,
+    "sha256": "ecf6936471f4981efc18cf2e24aedb0220b7e4681dc02b15eb6db11dbd756637",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-nested-existing": {
+    "bytes": 776,
+    "file": "upstream/owned-records/nested-owned.laju",
+    "prior": true,
+    "sha256": "ecf6936471f4981efc18cf2e24aedb0220b7e4681dc02b15eb6db11dbd756637",
+    "status": 73,
+    "worker": "owned"
+  },
+  "owned-nominal-existing": {
+    "bytes": 101,
+    "file": "upstream/owned-records/nominal-mismatch.laju",
+    "prior": true,
+    "sha256": "0f216066d772a0d71286d0b630700c1a06a587bf8f3d8df16ffd7c342e1367b7",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-nominal-mismatch": {
+    "bytes": 101,
+    "file": "upstream/owned-records/nominal-mismatch.laju",
+    "prior": false,
+    "sha256": "0f216066d772a0d71286d0b630700c1a06a587bf8f3d8df16ffd7c342e1367b7",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-original-full": {
+    "bytes": 50622,
+    "file": "upstream/stage0.laju",
+    "prior": false,
+    "sha256": "302be15f48df4662bcae473435897c08f62b5af1a774e5ded990eb9f8cf09bfd",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-preserve-build-comparison-scalar": {
+    "bytes": 1009,
+    "compare_c9_capture": "new-build-comparison-scalar",
+    "file": "upstream/leading-records/build-comparison-scalar.laju",
+    "prior": false,
+    "sha256": "dfbecefdbe179ae4280b32f3e67e2aad6af410ab0c01031165402b5fd206f7cb",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-preserve-exit42": {
+    "bytes": 33,
+    "compare_c9_capture": "new-exit42",
+    "file": "upstream/exit42.laju",
+    "prior": false,
+    "sha256": "46da79b7d85c7b481854c4c58f3708ad2512fb89b7d6569d6fc4a10f780d10ad",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-preserve-header-pair-helper": {
+    "bytes": 360,
+    "compare_c9_capture": "new-header-pair-helper",
+    "file": "upstream/leading-records/header-pair-helper.laju",
+    "prior": false,
+    "sha256": "5e0ad803dba94b98975c5a524a7a3b2faa48fbd346361be06a8f30cab48f2853",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-preserve-return41": {
+    "bytes": 33,
+    "compare_c9_capture": "new-return41",
+    "file": "upstream/return41.laju",
+    "prior": false,
+    "sha256": "5b4c4bda255997ded9c24ba33da62900112595dc6b1534a4eafb69aa7716c50a",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-preserve-scalar-control": {
+    "bytes": 473,
+    "compare_c9_capture": "new-scalar-control",
+    "file": "upstream/leading-records/scalar-control.laju",
+    "prior": false,
+    "sha256": "db5a89a314ca307330ac71f8a644ad273adaad7a95bb59cb3af925322c6809fd",
+    "status": 0,
+    "worker": "owned"
+  },
+  "owned-self-initialization": {
+    "bytes": 92,
+    "file": "upstream/owned-records/self-initialization.laju",
+    "prior": false,
+    "sha256": "8e03f473acf2c31825d43dac7a058e69f6da05b2a446cbe96312224f48ec78c4",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-two-owned": {
+    "bytes": 125,
+    "file": "upstream/owned-records/two-owned.laju",
+    "prior": false,
+    "sha256": "fa1e11fdaaaff74838a42f95495a83bdf4116d84dabd25ebfb70db7966f4dab8",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-u8-too-wide": {
+    "bytes": 114,
+    "file": "upstream/owned-records/u8-too-wide.laju",
+    "prior": false,
+    "sha256": "cc15716fe4e8ccffe6f53930927c469decd2d906a5f4edcc7a05852f2827503b",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-unknown-initializer": {
+    "bytes": 91,
+    "file": "upstream/owned-records/unknown-initializer.laju",
+    "prior": false,
+    "sha256": "4ec34a64f71019cab6855751788567e9cff81d24227edb1a22a22cf06c08770c",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-unknown-member": {
+    "bytes": 91,
+    "file": "upstream/owned-records/unknown-member.laju",
+    "prior": false,
+    "sha256": "0ecef2b67240f111741a529ed35cec1c1ec0e6f34c5c783b59efce8ec7136e25",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-variant-existing": {
+    "bytes": 64149,
+    "file": "upstream/stage0-owned-records.laju",
+    "prior": true,
+    "sha256": "2872face2b9ca5694304418f5bc99675bb9d97b7d2694988d749c283ca664d62",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-variant-full": {
+    "bytes": 64149,
+    "file": "upstream/stage0-owned-records.laju",
+    "prior": false,
+    "sha256": "2872face2b9ca5694304418f5bc99675bb9d97b7d2694988d749c283ca664d62",
+    "status": 65,
+    "worker": "owned"
+  },
+  "owned-wrong-member-kind": {
+    "bytes": 93,
+    "file": "upstream/owned-records/wrong-member-kind.laju",
+    "prior": false,
+    "sha256": "2d8adda5ecbb68d9b52b402981889654d602a782dad3035bcfc94dc81c75de76",
+    "status": 65,
+    "worker": "owned"
+  }
+}

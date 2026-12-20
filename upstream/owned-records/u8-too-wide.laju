@@ -1,0 +1,5 @@
+struct Data { x: i32, small: u8 }
+fn main() i32 {
+    let d: Data = Data { x: 42, small: 256 };
+    return d.x;
+}

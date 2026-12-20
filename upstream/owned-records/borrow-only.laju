@@ -1,0 +1,6 @@
+struct Data { x: i32 }
+fn accept(input: i32) i32 { return input; }
+fn main() i32 {
+    let d: Data = Data { x: 42 };
+    return accept(&d);
+}

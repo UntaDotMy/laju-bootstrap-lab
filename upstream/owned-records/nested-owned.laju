@@ -1,0 +1,35 @@
+// Initializer order is deliberately different from declaration order.
+struct Probe {
+    truth: bool,
+    narrow: u8,
+    before: u32,
+    wide: usize,
+    result: i32,
+    tail: u8,
+}
+
+fn tweak(value: i32) i32 {
+    return value - 17;
+}
+
+fn inner(value: i32) i32 {
+    let probe: Probe = Probe {
+        result: tweak(value), tail: 254, wide: 2147483647,
+        truth: true, before: 2147483647, narrow: 255,
+    };
+    let middle: i32 = probe.result;
+    return middle;
+}
+
+fn outer(value: i32) i32 {
+    let copy: Probe = Probe {
+        result: value, truth: false, wide: 256, tail: 1,
+        narrow: 7, before: 9000,
+    };
+    return copy.result + inner(copy.result) + copy.result;
+}
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte();
+    return outer(key);
+}

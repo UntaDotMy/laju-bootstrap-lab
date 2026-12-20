@@ -1,0 +1,6 @@
+struct A { x: i32 }
+struct B { x: i32 }
+fn main() i32 {
+    let d: A = B { x: 1 };
+    return d.x;
+}

@@ -1,0 +1,17 @@
+// Append only to the exact historical Build declaration prefix.
+fn receive(value: i32) i32 {
+    let state: Build = Build {
+        known_value: value + 1, cursor: 0, word_start: 13, word_size: 7,
+        next: 888, limit: 900, functions: 0, stack: 0, depth: 0,
+        bad: false, known_i32: true, parameters: 0,
+        first_parameter_start: 0, first_parameter_size: 0,
+        second_parameter_start: 0, second_parameter_size: 0,
+        locals: 0, mutable_locals: 0, buffered_stdio: false,
+    };
+    return state.known_value;
+}
+
+fn main() i32 {
+    let key: i32 = std::read_stdin_byte();
+    return receive(key);
+}

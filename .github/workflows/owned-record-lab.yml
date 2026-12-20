@@ -1,0 +1,28 @@
+name: Stage 0 owned immutable record fields
+
+"on":
+  create:
+  push:
+    branches: [experiment/stage0-owned-immutable-record-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  owned-records:
+    if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-owned-immutable-record-v1' && (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed lab commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Run the authentic record-declaration gate, then verify owned field operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B ci/owned_record_lab.py
