@@ -18,6 +18,12 @@ permissions:
 
 jobs:
   one-worker:
+    name: Native prototype / worker ${{ matrix.worker }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        worker: [1, 2, 3]
     if: github.repository == 'UntaDotMy/laju-bootstrap-lab' && github.ref == 'refs/heads/experiment/stage0-ci-v1' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.ref_type == 'branch')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -31,7 +37,7 @@ jobs:
       - name: Build and independently verify, in separate offline phases
         shell: bash
         env:
-          LAJU_LAB_COMPILER: ${{ inputs.compiler || 'clang' }}
+          LAJU_LAB_COMPILER: ${{ inputs.compiler || 'gcc' }}
         run: |
           set -euo pipefail
           /usr/bin/python3 -I -S -B ci/supervise.py --compiler "$LAJU_LAB_COMPILER"
