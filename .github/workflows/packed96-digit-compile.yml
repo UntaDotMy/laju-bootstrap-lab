@@ -1,0 +1,33 @@
+name: Stage 0 packed table and byte predicate compiler-only check
+"on":
+  push:
+    branches: [experiment/stage0-packed96-digit-product-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  bounded-compile:
+    if: >-
+      github.repository == 'UntaDotMy/laju-bootstrap-lab' &&
+      github.ref == 'refs/heads/experiment/stage0-packed96-digit-product-v1' &&
+      github.event_name == 'push' && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == '1' &&
+      github.event.created && github.event.before == '0000000000000000000000000000000000000000' &&
+      github.event.after == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+      - name: Check reviewed compiler outputs without executing any generated program
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' 'c15d04bd316f73a3a1b2342d437649e1f86718102b1c6ef50c919fdffe812cb6' 'ci/packed96_digit_compile.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3 -I -S -B ci/packed96_digit_compile.py
