@@ -1,0 +1,28 @@
+name: P28 bounded two-input native smoke
+"on":
+  push:
+    branches: [experiment/stage0-p28-two-input-native-v1]
+permissions:
+  contents: read
+jobs:
+  bounded-p28:
+    if: >-
+      github.repository == 'UntaDotMy/laju-bootstrap-lab' &&
+      github.ref == 'refs/heads/experiment/stage0-p28-two-input-native-v1' &&
+      github.event_name == 'push' && github.run_attempt == '1' &&
+      github.event.before == 'cbebb201cda3da6f499dccfc3c13eec3068f4696' &&
+      !github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - name: Compile one admitted source and check two exact isolated input outcomes
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '5fb62dab4fa35772d842dc10de5a928a74a7c214a928b1f99e4d2477511363f2  ci/p28_two_input_native.py' | /usr/bin/sha256sum --check --strict --status
+          exec /usr/bin/python3 -I -S -B ci/p28_two_input_native.py
