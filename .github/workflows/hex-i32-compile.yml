@@ -1,0 +1,33 @@
+name: Stage 0 hexadecimal i32 compiler-only check
+"on":
+  push:
+    branches: [experiment/stage0-hex-i32-compile-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  bounded-compile:
+    if: >-
+      github.repository == 'UntaDotMy/laju-bootstrap-lab' &&
+      github.ref == 'refs/heads/experiment/stage0-hex-i32-compile-v1' &&
+      github.event_name == 'push' && !github.event.deleted && !github.event.forced &&
+      github.run_attempt == '1' &&
+      ((github.event.created && github.event.before == '0000000000000000000000000000000000000000') ||
+      (!github.event.created && github.event.before == '98a29ebe04d212c8f9ab62eeb4ca49d8b0849f43'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+      - name: Check reviewed compiler outputs without executing any generated program
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '5388e008ec12c8ff28147c8f119db45ed3f9cb446fe874c8aa27ab92ef134052' 'ci/hex_i32_compile.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3 -I -S -B ci/hex_i32_compile.py

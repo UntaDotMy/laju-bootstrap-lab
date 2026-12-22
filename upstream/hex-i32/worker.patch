@@ -1,0 +1,166 @@
+diff --git a/upstream/stage0-owned-i32-mutation.laju b/upstream/stage0-owned-i32-mutation.laju
+index e28d666ff2993f7279891d2c56feb0fea08372f1..687589d448c3242ebb7aff3d4e18e88b57172466 100644
+--- a/upstream/stage0-owned-i32-mutation.laju
++++ b/upstream/stage0-owned-i32-mutation.laju
+@@ -28,9 +28,7 @@
+     jump: usize,
+ }
+ 
+-// Declaration metadata occupies only the scratch suffix it actually uses.
+-// With no records, floor is scratch.len and the original emission capacities
+-// and layout are unchanged. Body locals live below floor, not inside it.
++// Records own the scratch suffix; absent records, floor is scratch.len. Locals stay below floor.
+ struct RecordTable {
+     floor: usize,
+     count: usize,
+@@ -107,9 +105,7 @@
+     }
+ }
+ 
+-// Nonzero result: low 16 bits are the scratch code offset, high 16 bits
+-// are the arity. Scratch is at most 64 KiB and table entries are committed
+-// only after emitting a nonempty helper, so its starting offset fits.
++// Nonempty emitted helpers have a 16-bit code offset; high bits hold arity.
+ fn lookup(source: &[u8], build: &Build, scratch: &[u8]) usize {
+     var index: usize = 0;
+     while index < build.functions {
+@@ -136,8 +132,7 @@
+     bytes[offset + 3] = ((value >> 24) & 255) as u8;
+ }
+ 
+-// This scalar subset shares LDT2's primitive tag values and natural field
+-// layout, not its serialized format or its enum/borrow/visibility support.
++// LDT2 scalar tags and natural layout only, not its format or full types.
+ fn record_scalar(source: &[u8], build: &Build) u32 {
+     if word_is(source, build, "u8") { return 1; }
+     if word_is(source, build, "i32") { return 2; }
+@@ -175,10 +170,7 @@
+     return size == build.word_size && same(source, build.word_start, source, start, size);
+ }
+ 
+-// A committed 28-byte header sits above its N descending 20-byte field
+-// rows. Only rows produced by this invocation while parsing the immutable
+-// source can be reached. Neither arbitrary prior scratch nor ELF bytes can
+-// contribute a name. Reject inconsistent bounds before any further read.
++// Read only committed 28-byte headers and their descending 20-byte rows; validate bounds first.
+ fn record_name_taken(source: &[u8], build: &Build, scratch: &[u8], floor: usize, count: usize) bool {
+     var top: usize = scratch.len;
+     var index: usize = 0;
+@@ -278,9 +270,7 @@
+     build.next = build.next + 1;
+ }
+ 
+-// An ordinary local name uses only the low 16 bits of its source start
+-// word. For an owned record the upper 16 bits give its existing record
+-// header in private scratch. Both origins are strictly below 64 KiB.
++// Low 16 bits: name start. High 16 bits: owned record header. Both <64 KiB.
+ fn owned_header(build: &Build, scratch: &[u8], index: usize) usize {
+     return (get32(scratch, build.limit + (index - 1) * 8) >> 16) as usize;
+ }
+@@ -313,9 +303,7 @@
+     return 0;
+ }
+ 
+-// The base is at rbp-(80+rounded size), aligned to 16. The original params
+-// and scalar locals occupy only the first 80 frame bytes. No body can
+-// borrow this storage, replace the record or introduce a second record.
++// One nonborrowed record follows 80 scalar frame bytes, rounded to 16-byte alignment.
+ fn emit_owned_member(build: &mut Build, scratch: &mut [u8], row: usize, field: usize, store: bool) {
+     let size: usize = get32(scratch, row + 12) as usize;
+     let count: usize = get32(scratch, row + 8) as usize;
+@@ -388,6 +376,35 @@
+     return number;
+ }
+ 
++// i32 atoms also accept a plain hex token; other field widths stay decimal.
++fn hex_i32_digit(ch: u8) i32 {
++    if digit(ch) { return (ch - 48) as i32; }
++    if ch >= 65 && ch <= 70 { return (ch - 55) as i32; }
++    if ch >= 97 && ch <= 102 { return (ch - 87) as i32; }
++    return 16;
++}
++
++fn i32_literal(source: &[u8], build: &mut Build) i32 {
++    if peek(source, build) != 48 || build.cursor + 1 >= source.len {
++        return decimal(source, build);
++    }
++    let mark: u8 = source[build.cursor + 1];
++    if mark != 120 && mark != 88 { return decimal(source, build); }
++    build.cursor = build.cursor + 2;
++    var d: i32 = hex_i32_digit(peek(source, build));
++    if d == 16 { build.bad = true; return 0; }
++    var value: i32 = 0;
++    while d < 16 {
++        // INT_MAX / 16; the final digit can be any value up to 15.
++        if value > 134217727 { build.bad = true; return 0; }
++        value = value * 16 + d;
++        build.cursor = build.cursor + 1;
++        d = hex_i32_digit(peek(source, build));
++    }
++    if letter(peek(source, build)) { build.bad = true; return 0; }
++    return value;
++}
++
+ fn parameter_index(source: &[u8], build: &Build) usize {
+     if build.parameters > 0 && build.first_parameter_size == build.word_size
+         && same(source, build.word_start, source, build.first_parameter_start, build.word_size) {
+@@ -453,7 +470,7 @@
+         return;
+     }
+     if digit(peek(source, build)) {
+-        let number: i32 = decimal(source, build);
++        let number: i32 = i32_literal(source, build);
+         if build.bad { return; }
+         build.known_i32 = true;
+         build.known_value = number;
+@@ -566,9 +583,7 @@
+         exit_code(build, scratch, 101);
+     }
+ 
+-    // Track the value without changing emitted arithmetic. A trapping
+-    // subexpression still traps at runtime, even if a later operation could
+-    // erase its value.
++    // Constant tracking must not erase earlier runtime traps.
+     if !left_known || !build.known_i32 {
+         build.known_i32 = false;
+         return;
+@@ -635,8 +650,7 @@
+     }
+ }
+ 
+-// A condition is one comparison of two i32 expressions, never an i32
+-// used as a truth value. Return the x86 near-branch opcode for its inverse.
++// Invert one i32 comparison; a bare i32 is not a condition.
+ fn false_branch(source: &[u8], build: &mut Build) u8 {
+     space(source, build);
+     let first: u8 = peek(source, build);
+@@ -669,9 +683,7 @@
+     return left >= right; // 0x8C; false_branch validated the token
+ }
+ 
+-// The displacement starts after the opcode. Only patch a fully emitted
+-// rel32 inside the active code region and target an emitted instruction or
+-// the next one to be emitted. 64 KiB ensures either direction fits i32.
++// Patch an emitted rel32 to code or its current end; active region is bounded to 64 KiB.
+ fn patch_branch(build: &mut Build, scratch: &mut [u8], slot: usize, target: usize) {
+     if build.bad { return; }
+     if slot < 888 || target < 888 || target > build.next
+@@ -1049,8 +1061,7 @@
+     immediate(build, scratch, 0);
+ }
+ 
+-// Both arms are parsed and checked; each leaves one i32 in EAX with the
+-// same stack it entered with. Neither arm executes the other arm's traps.
++// Check both arms, restore entry stack and leave only the selected i32 in EAX.
+ fn conditional(source: &[u8], build: &mut Build, scratch: &mut [u8]) {
+     let stack: usize = build.stack;
+     var test: Comparison = Comparison { known: false, value: false, jump: 0 };
+@@ -1510,7 +1521,7 @@
+     var literal_exit: bool = false;
+     var status: i32 = 0;
+     if digit(peek(source, &build)) {
+-        status = decimal(source, &mut build);
++        status = i32_literal(source, &mut build);
+         if build.bad { return -1; }
+         // Only a complete literal statement qualifies. Discard the probe
+         // and parse normally if an operator or anything else follows.
