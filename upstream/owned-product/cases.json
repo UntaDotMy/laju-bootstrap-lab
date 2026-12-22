@@ -1,0 +1,31 @@
+{
+  "format": "standalone-owned-record-product-v1",
+  "edits": [
+    [
+      "fn parameter_index(",
+      "// Stage 0 accepts only unadorned, nonnegative i32 magnitudes. Keep\n// decimal parsing unchanged, and require adjacent digits after 0x or 0X.\nfn hex_digit_value(ch: u8) i32 {\n    if digit(ch) { return (ch - 48) as i32; }\n    if ch >= 65 && ch <= 70 { return (ch - 55) as i32; }\n    if ch >= 97 && ch <= 102 { return (ch - 87) as i32; }\n    return -1;\n}\n\nfn integer_magnitude(source: &[u8], build: &mut Build) i32 {\n    if peek(source, build) != 48 || build.cursor + 1 >= source.len {\n        return decimal(source, build);\n    }\n    let prefix: u8 = source[build.cursor + 1];\n    if prefix != 120 && prefix != 88 { return decimal(source, build); }\n    build.cursor = build.cursor + 2;\n    var d: i32 = hex_digit_value(peek(source, build));\n    if d < 0 { build.bad = true; return 0; }\n    var value: i32 = 0;\n    while d >= 0 {\n        // 2147483647 = 134217727 * 16 + 15; d is between 0 and 15.\n        if value > 134217727 { build.bad = true; return 0; }\n        value = value * 16 + d;\n        build.cursor = build.cursor + 1;\n        d = hex_digit_value(peek(source, build));\n    }\n    // No identifier suffix, type suffix or digit separator in this subset.\n    if letter(peek(source, build)) { build.bad = true; return 0; }\n    return value;\n}\n\nfn parameter_index("
+    ],
+    [
+      "let number: i32 = decimal(source, build);",
+      "let number: i32 = integer_magnitude(source, build);"
+    ],
+    [
+      "status = decimal(source, &mut build);",
+      "status = integer_magnitude(source, &mut build);"
+    ]
+  ],
+  "inputs": {
+    "build-value-42": "struct Build {\n    cursor: usize,\n    word_start: usize,\n    word_size: usize,\n    next: usize,\n    limit: usize,\n    functions: usize,\n    stack: usize,\n    depth: usize,\n    bad: bool,\n    known_i32: bool,\n    known_value: i32,\n    parameters: usize,\n    first_parameter_start: usize,\n    first_parameter_size: usize,\n    second_parameter_start: usize,\n    second_parameter_size: usize,\n    locals: usize,\n    mutable_locals: u32,\n    buffered_stdio: bool,\n}\n\nstruct Comparison {\n    known: bool,\n    value: bool,\n    jump: usize,\n}\n\nfn probe(v: i32) i32 {\n    let state: Build = Build {\n        buffered_stdio: false,\n        mutable_locals: 0,\n        locals: 0,\n        second_parameter_size: 0,\n        second_parameter_start: 0,\n        first_parameter_size: 0,\n        first_parameter_start: 0,\n        parameters: 0,\n        known_value: v + 1,\n        known_i32: false,\n        bad: false,\n        depth: 0,\n        stack: 0,\n        functions: 0,\n        limit: 0,\n        next: 0,\n        word_size: 0,\n        word_start: 0,\n        cursor: 0,\n    };\n    return state.known_value;\n}\n\nfn main() i32 { return probe(41); }\n",
+    "pick-b-42": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n",
+    "pick-a-37": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.a;\n}\nfn main() i32 { return pick(40); }\n",
+    "pick-b-17": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(15); }\n",
+    "reject-missing": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-duplicate": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, b: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-wrong-record": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nstruct Other { x: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Other { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-unknown-field": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.nope;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-untyped-load": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.wide;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-whole-value": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-mutable": "struct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    var item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n",
+    "reject-late-record": "fn answer() i32 { return 1; }\nstruct Item { tag: u8, a: i32, wide: usize, b: i32 }\nfn pick(v: i32) i32 {\n    let item: Item = Item { b: v + 2, wide: 7, a: v - 3, tag: 9 };\n    return item.b;\n}\nfn main() i32 { return pick(40); }\n"
+  }
+}
